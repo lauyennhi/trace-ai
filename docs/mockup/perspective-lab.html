@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceEdu — Perspective Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --alabaster: #FAFAF9;
+      --paper: #FFFFFF;
+      --obsidian: #0A0D12;
+      --ink-2: #3F4650;
+      --muted: #767E8A;
+      --hairline: rgba(10, 13, 18, 0.08);
+      --hairline-strong: rgba(10, 13, 18, 0.16);
+      --cobalt: #004E9A;
+      --cobalt-hover: #003E7A;
+      --cobalt-tint: rgba(0, 78, 154, 0.07);
+      --emerald: #0F7A4B;
+      --emerald-tint: rgba(15, 122, 75, 0.08);
+      --amber: #A86400;
+      --amber-tint: rgba(168, 100, 0, 0.11);
+      --font-ui: 'Plus Jakarta Sans', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--alabaster);
+      color: var(--obsidian);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      min-height: 100%;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    /* ================= TOP EDITORIAL BAR ================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 250, 249, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .top-bar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 13px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark svg {
+      height: 19px;
+      width: auto;
+      display: block;
+    }
+
+    .v-rule {
+      width: 1px;
+      height: 16px;
+      background: var(--hairline-strong);
+    }
+
+    .lab-wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--font-ui);
+    }
+
+    .lab-wordmark strong {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--obsidian);
+    }
+
+    .lab-wordmark span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Live 6-Criteria Rubric (0-4) Boost Strip */
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .rubric-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--ink-2);
+      padding: 5px 0;
+      transition: transform 0.35s var(--ease-out);
+    }
+
+    .rubric-meter.pulse {
+      animation: rubricPulse 0.7s var(--ease-out);
+    }
+
+    @keyframes rubricPulse {
+      0% { transform: translateY(0); }
+      30% { transform: translateY(-2px); }
+      100% { transform: translateY(0); }
+    }
+
+    .rubric-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .rubric-readout {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--obsidian);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rubric-delta {
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s var(--ease-out);
+    }
+
+    .rubric-delta.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn-text-reset {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-text-reset:hover {
+      color: var(--obsidian);
+      border-bottom-color: var(--obsidian);
+    }
+
+    /* ================= 4-STEP EDITORIAL HAIRLINE PROGRESS BAR ================= */
+    .progress-bar-wrap {
+      border-bottom: 1px solid var(--hairline);
+      background: var(--paper);
+    }
+
+    .progress-bar {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .step-cell {
+      position: relative;
+      padding: 13px 12px 13px 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.22s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-cell::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 16px;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      transition: background 0.28s var(--ease-out);
+    }
+
+    .step-index {
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      transition: color 0.22s ease;
+    }
+
+    .step-cell.active {
+      color: var(--obsidian);
+      font-weight: 600;
+    }
+
+    .step-cell.active .step-index {
+      color: var(--cobalt);
+    }
+
+    .step-cell.active::after {
+      background: var(--obsidian);
+    }
+
+    .step-cell.done {
+      color: var(--ink-2);
+    }
+
+    .step-cell.done .step-index {
+      color: var(--emerald);
+    }
+
+    .step-cell.done::after {
+      background: rgba(15, 122, 75, 0.35);
+    }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .workspace {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 28px 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+      transition: grid-template-columns 0.36s var(--ease-out);
+    }
+
+    .workspace.lens-open {
+      grid-template-columns: minmax(0, 1fr) 440px;
+    }
+
+    /* ================= EDITORIAL CANVAS COLUMN ================= */
+    .canvas-col {
+      min-width: 0;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .workspace.lens-open .canvas-col {
+      max-width: 100%;
+    }
+
+    /* Source Switcher (Clean Editorial Underline Tabs) */
+    .controls-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    .source-tabs {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .source-tab {
+      position: relative;
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0 0 11px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+
+    .source-tab:hover {
+      color: var(--obsidian);
+    }
+
+    .source-tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: transparent;
+      transition: background 0.2s ease;
+    }
+
+    .source-tab.active {
+      color: var(--obsidian);
+      font-weight: 700;
+    }
+
+    .source-tab.active::after {
+      background: var(--obsidian);
+    }
+
+    /* Subtle 1-Click Demo Sentence Triggers */
+    .demo-triggers {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 9px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .demo-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 2px 0;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--obsidian);
+      border-bottom: 1px solid var(--hairline-strong);
+      cursor: pointer;
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .demo-link:hover {
+      color: var(--cobalt);
+      border-bottom-color: var(--cobalt);
+    }
+
+    .demo-link.done {
+      color: var(--emerald);
+      border-bottom-color: rgba(15, 122, 75, 0.35);
+    }
+
+    .dot-sep {
+      color: var(--hairline-strong);
+      user-select: none;
+    }
+
+    /* Fine-Print Editorial Paper */
+    .paper-stage {
+      position: relative;
+    }
+
+    .editorial-paper {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 48px 56px 44px;
+      transition: padding 0.25s ease;
+    }
+
+    .paper-kicker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .paper-hint {
+      letter-spacing: 0.01em;
+      text-transform: none;
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .paper-title {
+      margin: 0 0 24px;
+      font-family: var(--font-ui);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.025em;
+      color: var(--obsidian);
+    }
+
+    .paper-rule {
+      width: 44px;
+      height: 1px;
+      background: var(--hairline-strong);
+      margin-bottom: 26px;
+    }
+
+    .paper-body {
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.95;
+      color: var(--obsidian);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .paper-body p {
+      margin: 0 0 22px;
+    }
+
+    .paper-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .paper-body ::selection {
+      background: rgba(0, 78, 154, 0.14);
+      color: var(--obsidian);
+    }
+
+    /* Own Draft Inline Editor */
+    .draft-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .draft-bar.visible {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .draft-textarea {
+      width: 100%;
+      min-height: 220px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-size: 17px;
+      line-height: 1.9;
+      color: var(--obsidian);
+      background: var(--alabaster);
+      resize: vertical;
+      outline: none;
+    }
+
+    .draft-textarea:focus {
+      border-color: var(--obsidian);
+      background: var(--paper);
+    }
+
+    .btn-editorial-sm {
+      appearance: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper);
+      color: var(--obsidian);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.16s, background 0.16s;
+    }
+
+    .btn-editorial-sm:hover {
+      border-color: var(--obsidian);
+      background: var(--alabaster);
+    }
+
+    .btn-editorial-sm.primary {
+      border-color: var(--cobalt);
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .btn-editorial-sm.primary:hover {
+      background: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+    }
+
+    /* Editorial Text Highlights */
+    .hl-span {
+      position: relative;
+      border-radius: 3px;
+      padding: 2px 3px;
+      margin: 0 -2px;
+      transition: background 0.25s ease;
+    }
+
+    .hl-active {
+      background: var(--amber-tint);
+      border-bottom: 1.5px solid var(--amber);
+    }
+
+    .hl-defended {
+      background: var(--cobalt-tint);
+      border-bottom: 1.5px solid var(--cobalt);
+      cursor: help;
+    }
+
+    .hl-adjusted {
+      background: var(--emerald-tint);
+      border-bottom: 1.5px solid var(--emerald);
+      cursor: help;
+    }
+
+    /* Hover Tooltip to Compare Original / Rebuttal */
+    .hl-span[data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 340px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--obsidian);
+      color: #FAFAF9;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      line-height: 1.55;
+      font-weight: 400;
+      box-shadow: 0 14px 34px rgba(10, 13, 18, 0.22);
+      z-index: 60;
+      pointer-events: none;
+      white-space: normal;
+    }
+
+    .hl-span[data-tooltip]:hover::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 4px);
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--obsidian);
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    /* Paper Footer Legend */
+    .paper-footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .legend-list {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 3px;
+      border-radius: 1px;
+      display: inline-block;
+    }
+
+    .legend-line.amber { background: var(--amber); }
+    .legend-line.cobalt { background: var(--cobalt); }
+    .legend-line.emerald { background: var(--emerald); }
+
+    /* ================= SIGNATURE FLOATING COBALT / OBSIDIAN PILL ================= */
+    .hmm-pill {
+      position: absolute;
+      z-index: 50;
+      transform: translate(-50%, 6px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--obsidian);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 18px 10px;
+      border-radius: 999px;
+      box-shadow: 0 14px 32px rgba(10, 13, 18, 0.24), 0 0 0 1px rgba(0, 78, 154, 0.25);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+      transition: opacity 0.18s ease, transform 0.22s var(--ease-out), background 0.18s ease;
+    }
+
+    .hmm-pill .hmm-serif {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17px;
+      font-weight: 400;
+      color: #7BB7F4;
+      letter-spacing: 0.01em;
+    }
+
+    .hmm-pill::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--obsidian);
+      transition: border-top-color 0.18s ease;
+    }
+
+    .hmm-pill.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .hmm-pill:hover {
+      background: var(--cobalt);
+    }
+
+    .hmm-pill:hover .hmm-serif {
+      color: #FFFFFF;
+    }
+
+    .hmm-pill:hover::after {
+      border-top-color: var(--cobalt);
+    }
+
+    /* ================= COUNTER-LENS SLIDE-OVER PANEL (STEPS 3 & 4) ================= */
+    .lens-panel {
+      display: none;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      overflow: hidden;
+      position: sticky;
+      top: 118px;
+      max-height: calc(100vh - 140px);
+      flex-direction: column;
+      opacity: 0;
+      transform: translateX(16px);
+      transition: opacity 0.28s ease, transform 0.32s var(--ease-out);
+    }
+
+    .workspace.lens-open .lens-panel {
+      display: flex;
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .lens-head {
+      padding: 20px 22px 18px;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--paper);
+    }
+
+    .lens-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lens-kicker {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--obsidian);
+    }
+
+    .lens-head-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .no-rewrite-note {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .btn-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .btn-close:hover {
+      color: var(--obsidian);
+      background: var(--alabaster);
+    }
+
+    .lens-quote {
+      margin: 14px 0 0;
+      padding: 0 0 0 14px;
+      border-left: 2px solid var(--amber);
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-2);
+      font-style: italic;
+    }
+
+    .lens-body {
+      padding: 20px 22px 24px;
+      overflow-y: auto;
+      background: var(--alabaster);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Subtle Newsreader italic "h m m m…" wave */
+    .hmm-loader {
+      display: none;
+      padding: 44px 16px;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hmm-loader.visible {
+      display: flex;
+    }
+
+    .hmm-wave {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 32px;
+      color: var(--obsidian);
+      letter-spacing: 0.12em;
+      display: inline-flex;
+      align-items: baseline;
+    }
+
+    .hmm-wave span {
+      display: inline-block;
+      animation: hmmWave 1.15s ease-in-out infinite;
+    }
+
+    .hmm-wave span:nth-child(2) { animation-delay: 0.1s; }
+    .hmm-wave span:nth-child(3) { animation-delay: 0.2s; }
+    .hmm-wave span:nth-child(4) { animation-delay: 0.3s; }
+    .hmm-wave span:nth-child(5) { animation-delay: 0.4s; }
+
+    @keyframes hmmWave {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .hmm-caption {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 2 Opposing Cards */
+    .lens-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lens-card {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 16px 18px;
+      animation: fadeLift 0.28s var(--ease-out) both;
+    }
+
+    .lens-card:nth-child(2) {
+      animation-delay: 0.06s;
+    }
+
+    @keyframes fadeLift {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-eyebrow {
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cobalt);
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    .card-eyebrow.assumption {
+      color: var(--obsidian);
+    }
+
+    .lens-card h4 {
+      margin: 0 0 7px;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--obsidian);
+    }
+
+    .lens-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.68;
+      color: var(--ink-2);
+    }
+
+    .card-source {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Step 4: Mandatory Friction */
+    .friction-section {
+      background: var(--paper);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .friction-kicker {
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--obsidian);
+    }
+
+    .friction-desc {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      appearance: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--alabaster);
+      border-radius: 10px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--obsidian);
+      background: var(--paper);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--cobalt);
+      background: var(--paper);
+      box-shadow: inset 0 0 0 1px var(--cobalt);
+    }
+
+    .choice-btn.selected.adjust {
+      border-color: var(--emerald);
+      box-shadow: inset 0 0 0 1px var(--emerald);
+    }
+
+    .choice-title {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--obsidian);
+      margin-bottom: 3px;
+    }
+
+    .choice-sub {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .friction-editor {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .friction-editor.visible {
+      display: flex;
+    }
+
+    .friction-textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--obsidian);
+      background: var(--alabaster);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.16s, background 0.16s;
+    }
+
+    .friction-textarea:focus {
+      border-color: var(--obsidian);
+      background: var(--paper);
+    }
+
+    .editor-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .char-hint {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .btn-autofill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--obsidian);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+
+    .btn-autofill:hover {
+      color: var(--cobalt);
+      border-bottom-color: var(--cobalt);
+    }
+
+    .btn-primary-cta {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-primary-cta:hover:not(:disabled) {
+      background: var(--cobalt-hover);
+    }
+
+    .btn-primary-cta:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    /* ================= MINIMALIST TRACE LOG STRIP ================= */
+    .trace-log {
+      border-top: 1px solid var(--hairline);
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .trace-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-ui);
+    }
+
+    .trace-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .trace-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--obsidian);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trace-empty {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .trace-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .trace-row {
+      display: grid;
+      grid-template-columns: 126px minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--hairline);
+      animation: fadeLift 0.25s var(--ease-out) both;
+    }
+
+    .trace-row:last-child {
+      border-bottom: none;
+    }
+
+    .trace-action {
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--cobalt);
+    }
+
+    .trace-action.adjust {
+      color: var(--emerald);
+    }
+
+    .trace-body {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--obsidian);
+    }
+
+    .trace-orig {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .trace-score {
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--obsidian);
+      color: #FAFAF9;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 14px 32px rgba(10, 13, 18, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.2s ease, transform 0.22s var(--ease-out);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1080px) {
+      .workspace.lens-open {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .lens-panel {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .top-bar-inner, .progress-bar, .workspace {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .progress-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .editorial-paper {
+        padding: 28px 22px 28px;
+      }
+
+      .paper-title {
+        font-size: 21px;
+      }
+
+      .paper-body {
+        font-size: 16.5px;
+      }
+
+      .choice-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .trace-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP EDITORIAL BAR -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-label="TraceEdu">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 660 144" fill="none" stroke-linejoin="round" role="img" aria-label="TraceEdu">
+            <g stroke="#0A0D12" stroke-width="17">
+              <path d="M0 8H88M44 8V120"/>
+              <path d="M112 42V120M112 76C112 54 126 44 148 44"/>
+              <path d="M354 80H418C418 62 404 48 386 48C368 48 354 62 354 80C354 98 368 112 386 112C398 112 408 106 414 96"/>
+            </g>
+            <path d="M318.2 61.6A32 32 0 0 0 271.4 55.5C254.5 69.6 245.5 90.4 228.6 104.5A32 32 0 1 1 228.6 55.5C245.5 69.6 254.5 90.4 271.4 104.5A32 32 0 0 0 318.2 98.4" stroke="#004E9A" stroke-width="17" stroke-linecap="butt"/>
+            <path d="M238 50V113" stroke="#004E9A" stroke-width="14" stroke-linecap="round"/>
+            <g stroke="#0A0D12" stroke-width="7">
+              <path d="M480 40H456V116H480M456 78H476"/>
+              <circle cx="522" cy="88" r="28"/>
+              <path d="M550 40V116"/>
+              <path d="M572 60V94C572 108 580 116 594 116C608 116 616 108 616 94M616 60V116"/>
+            </g>
+          </svg>
+        </span>
+        <span class="v-rule" aria-hidden="true"></span>
+        <div class="lab-wordmark">
+          <strong>Perspective Lab</strong>
+          <span>Góc nhìn khác</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div id="rubricMeter" class="rubric-meter" aria-live="polite">
+          <span class="rubric-kicker">Rubric 0–4</span>
+          <span id="rubricReadout" class="rubric-readout">Đa góc nhìn 2.8 · Lập luận 2.9</span>
+          <span id="rubricDelta" class="rubric-delta">+0.4 Đa góc nhìn · +0.3 Lập luận</span>
+        </div>
+        <span class="v-rule" aria-hidden="true"></span>
+        <button id="btnReset" type="button" class="btn-text-reset">Đặt lại</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4-STEP EDITORIAL HAIRLINE PROGRESS BAR -->
+  <nav class="progress-bar-wrap" aria-label="Quy trình 4 bước Perspective Lab">
+    <div class="progress-bar">
+      <div class="step-cell active" data-step="1">
+        <span class="step-index">01</span>
+        <span>Nạp văn bản</span>
+      </div>
+      <div class="step-cell" data-step="2">
+        <span class="step-index">02</span>
+        <span>Bôi đen &amp; Kích hoạt</span>
+      </div>
+      <div class="step-cell" data-step="3">
+        <span class="step-index">03</span>
+        <span>Lăng kính đối lập</span>
+      </div>
+      <div class="step-cell" data-step="4">
+        <span class="step-index">04</span>
+        <span>Đối chất</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="workspace" class="workspace">
+    <!-- EDITORIAL CANVAS COLUMN -->
+    <section class="canvas-col" aria-label="Bản thảo và bôi đen">
+      <div class="controls-row">
+        <div class="source-tabs" role="tablist" aria-label="Nguồn văn bản">
+          <button type="button" class="source-tab active" role="tab" aria-selected="true" data-source="sample">Bài luận mẫu có thiên kiến</button>
+          <button type="button" class="source-tab" role="tab" aria-selected="false" data-source="ai">Đoạn văn AI viết</button>
+          <button type="button" class="source-tab" role="tab" aria-selected="false" data-source="own">Bài nháp của tôi</button>
+        </div>
+
+        <div class="demo-triggers">
+          <span>Chọn nhanh:</span>
+          <button type="button" id="demoLink1" class="demo-link">Câu 1</button>
+          <span class="dot-sep">·</span>
+          <button type="button" id="demoLink2" class="demo-link">Câu 2</button>
+        </div>
+      </div>
+
+      <!-- READING PAPER -->
+      <div id="paperStage" class="paper-stage">
+        <article class="editorial-paper">
+          <div class="paper-kicker-row">
+            <span id="paperKicker">Bài luận mẫu có thiên kiến</span>
+            <span class="paper-hint">Bôi đen câu bất kỳ bằng chuột hoặc bấm Chọn nhanh</span>
+          </div>
+
+          <div id="draftBar" class="draft-bar">
+            <span>Chỉnh sửa trực tiếp bài nháp, sau đó quay lại chế độ đọc để bôi đen phản biện.</span>
+            <button type="button" id="btnToggleDraft" class="btn-editorial-sm">Chỉnh sửa bài nháp</button>
+          </div>
+
+          <h1 id="paperTitle" class="paper-title"></h1>
+          <div class="paper-rule" aria-hidden="true"></div>
+
+          <div id="draftEditorWrap" style="display:none;margin-bottom:18px;">
+            <textarea id="draftTextarea" class="draft-textarea" aria-label="Nội dung bài nháp của tôi"></textarea>
+            <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+              <button type="button" id="btnApplyDraft" class="btn-editorial-sm primary">Hoàn tất nạp bài</button>
+            </div>
+          </div>
+
+          <div id="paperBody" class="paper-body" tabindex="0"></div>
+
+          <div class="paper-footer">
+            <div class="legend-list">
+              <span class="legend-item"><span class="legend-line amber"></span>Đang soi chiếu</span>
+              <span class="legend-item"><span class="legend-line cobalt"></span>Đã bảo vệ</span>
+              <span class="legend-item"><span class="legend-line emerald"></span>Đã điều chỉnh (di chuột so sánh gốc)</span>
+            </div>
+            <span id="canvasNote">Bôi đen một khẳng định để mở Perspective Lab</span>
+          </div>
+        </article>
+
+        <!-- SIGNATURE FLOATING TRIGGER PILL -->
+        <button id="hmmPill" type="button" class="hmm-pill" aria-label="Mở lăng kính góc nhìn khác">
+          <span class="hmm-serif">Hmm...</span>
+          <span>nếu nhìn từ phía ngược lại?</span>
+        </button>
+      </div>
+
+      <!-- EDITORIAL TRACE LOG -->
+      <section class="trace-log" aria-label="Dấu vết đối chất">
+        <div class="trace-head">
+          <span class="trace-title">Nhật ký đối chất · Perspective Lab</span>
+          <span id="traceCount" class="trace-count">0 lượt</span>
+        </div>
+        <div id="traceEmpty" class="trace-empty">
+          Chưa có dấu vết nào. Hãy bôi đen một câu trên bản thảo, mở lăng kính đối lập và chọn Bảo vệ luận điểm hoặc Điều chỉnh câu gốc.
+        </div>
+        <div id="traceList" class="trace-list"></div>
+      </section>
+    </section>
+
+    <!-- RIGHT: COUNTER-LENS SLIDE-OVER PANEL -->
+    <aside id="lensPanel" class="lens-panel" aria-label="Lăng kính đối lập và đối chất">
+      <div class="lens-head">
+        <div class="lens-head-row">
+          <span class="lens-kicker">03 · Lăng kính đối lập</span>
+          <div class="lens-head-right">
+            <span class="no-rewrite-note">AI không viết hộ</span>
+            <button type="button" id="btnClosePanel" class="btn-close" aria-label="Đóng bảng">×</button>
+          </div>
+        </div>
+        <blockquote id="lensQuote" class="lens-quote"></blockquote>
+      </div>
+
+      <div class="lens-body">
+        <div id="hmmLoader" class="hmm-loader">
+          <div class="hmm-wave" aria-hidden="true">
+            <span>h</span><span>m</span><span>m</span><span>m</span><span>…</span>
+          </div>
+          <div class="hmm-caption">Đang soi chiếu giả định ngầm và góc nhìn đối lập…</div>
+        </div>
+
+        <div id="lensContent" style="display:none;flex-direction:column;gap:16px;">
+          <div id="lensCards" class="lens-cards"></div>
+
+          <!-- STEP 4: MANDATORY FRICTION -->
+          <div class="friction-section">
+            <div>
+              <span class="friction-kicker">04 · Bắt buộc đối chất</span>
+              <p class="friction-desc">
+                Chọn một hành động để ghi nhận dấu vết và cộng trực tiếp <strong>+0.4 Đa góc nhìn · +0.3 Lập luận</strong> vào Rubric 0–4.
+              </p>
+            </div>
+
+            <div class="choice-grid">
+              <button type="button" id="btnDefend" class="choice-btn">
+                <div class="choice-title">Bảo vệ luận điểm</div>
+                <div class="choice-sub">Viết 1–2 câu phản bác góc nhìn trên</div>
+              </button>
+              <button type="button" id="btnAdjust" class="choice-btn">
+                <div class="choice-title">Điều chỉnh câu gốc</div>
+                <div class="choice-sub">Sửa trực tiếp đoạn vừa bôi đen</div>
+              </button>
+            </div>
+
+            <div id="frictionEditor" class="friction-editor">
+              <textarea id="frictionTextarea" class="friction-textarea" placeholder=""></textarea>
+              <div class="editor-meta">
+                <span id="charHint" class="char-hint">Tự gõ tối thiểu 18 ký tự</span>
+                <button type="button" id="btnAutofill" class="btn-autofill">Điền mẫu nhanh (20s)</button>
+              </div>
+              <button type="button" id="btnSubmitFriction" class="btn-primary-cta" disabled>
+                <span>Ghi nhận đối chất</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SOURCES = {
+        sample: {
+          kicker: 'Bài luận mẫu có thiên kiến',
+          title: 'Trí tuệ nhân tạo có nên thay thế hoàn toàn bài tập về nhà truyền thống?',
+          paragraphs: [
+            'Trong bối cảnh chuyển đổi số giáo dục, nhiều sinh viên tin rằng việc dùng AI để soạn dàn ý và viết nháp giúp tiết kiệm thời gian mà không ảnh hưởng đến chất lượng học tập. Việc giao bài tập viết luận truyền thống đã lỗi thời vì bất kỳ ai cũng có thể tạo ra câu trả lời hoàn chỉnh chỉ trong vài giây.',
+            'Hơn nữa, khi giảng viên chỉ chấm dựa trên sản phẩm cuối cùng, sinh viên buộc phải tối ưu tốc độ thay vì dành thời gian tranh luận sâu. Nếu nhà trường cấm hoàn toàn công cụ AI trong học phần đại cương, sinh viên sẽ tụt hậu ngay khi bước vào thị trường lao động.',
+            'Vì vậy, thay vì kiểm soát cách sinh viên sử dụng AI, các trường đại học nên đánh giá năng lực dựa trên khả năng ra lệnh nhanh và chính xác nhất.'
+          ],
+          presets: [
+            {
+              text: 'Việc giao bài tập viết luận truyền thống đã lỗi thời vì bất kỳ ai cũng có thể tạo ra câu trả lời hoàn chỉnh chỉ trong vài giây.',
+              counter: {
+                stance: 'Giá trị của bài luận nằm ở quá trình tổ chức tư duy, không chỉ ở văn bản đầu ra',
+                argument: 'Khoa học nhận thức chỉ ra rằng tự viết lập luận giúp người học phát hiện lỗ hổng trong chính hiểu biết của mình. Khi AI tạo ra câu trả lời trôi chảy trong vài giây, người học dễ rơi vào “ảo giác thành thạo” — tưởng rằng đã hiểu nhưng không thể bảo vệ lập luận khi bị chất vấn.',
+                source: 'Góc nhìn phản biện · Khoa học học tập'
+              },
+              assumption: {
+                stance: 'Đang đồng nhất “tạo ra câu trả lời hoàn chỉnh” với “đã học được kiến thức”',
+                argument: 'Câu này ngầm giả định mục tiêu duy nhất của bài tập là tệp văn bản nộp lên hệ thống. Nếu bỏ qua quá trình vật lộn với dữ liệu, bài luận đúng là dễ bị thay thế — nhưng đó là điểm yếu của cách chấm điểm sản phẩm cuối, không phải lỗi của hình thức viết luận.',
+                source: 'Giả định ngầm bị bỏ sót'
+              },
+              sampleDefend: 'Dù viết luận rèn tư duy, hình thức giao đề đóng không theo dõi quá trình hiện nay đã mất khả năng phân loại; cần chuyển sang chấm tiến trình tư duy thay vì giữ nguyên bài luận truyền thống.',
+              sampleAdjust: 'Cách giao và chấm bài luận truyền thống chỉ dựa trên văn bản cuối cùng đang trở nên kém hiệu quả, bởi AI có thể tạo bản thảo hoàn chỉnh trong vài giây mà không phản ánh quá trình tư duy.'
+            },
+            {
+              text: 'Nếu nhà trường cấm hoàn toàn công cụ AI trong học phần đại cương, sinh viên sẽ tụt hậu ngay khi bước vào thị trường lao động.',
+              counter: {
+                stance: 'Nền tảng tư duy độc lập mới là điều kiện để dùng AI hiệu quả khi đi làm',
+                argument: 'Ở các học phần đại cương, sinh viên đang xây dựng khung kiến thức gốc để có thể thẩm định đầu ra của AI sau này. Hạn chế AI ở giai đoạn nền tảng giống như học tính nhẩm trước khi dùng máy tính — không đồng nghĩa với tụt hậu nghề nghiệp.',
+                source: 'Góc nhìn phản biện · Thiết kế chương trình'
+              },
+              assumption: {
+                stance: 'Nhị phân hóa cực đoan giữa “cấm hoàn toàn” và “thả nổi để kịp thị trường”',
+                argument: 'Lập luận bỏ qua vùng trung gian quan trọng: tích hợp AI có kiểm soát (ví dụ buộc sinh viên tự nêu luận điểm trước rồi mới đối thoại). Chưa có bằng chứng cho thấy kỹ năng dùng AI phải học không giới hạn ngay từ năm nhất.',
+                source: 'Giả định ngầm bị bỏ sót'
+              },
+              sampleDefend: 'Học phần đại cương kéo dài 1–2 năm đầu; nếu cấm tuyệt đối mà không hướng dẫn kiểm chứng AI, sinh viên vẫn sẽ dùng lén lút ngoài lớp mà thiếu phương pháp phản biện.',
+              sampleAdjust: 'Nếu nhà trường cấm tuyệt đối AI mà không có lộ trình hướng dẫn sử dụng có phản biện từ các học phần cơ sở, sinh viên có nguy cơ thiếu kỹ năng thẩm định đầu ra AI khi bước vào thị trường lao động.'
+            }
+          ]
+        },
+
+        ai: {
+          kicker: 'Đoạn văn AI viết',
+          title: 'Tác động của làm việc từ xa đối với năng suất doanh nghiệp công nghệ',
+          paragraphs: [
+            'Làm việc từ xa chắc chắn là mô hình tối ưu nhất cho mọi doanh nghiệp công nghệ vì nó giúp cắt giảm đáng kể chi phí văn phòng và tăng sự hài lòng của nhân viên. Khi không phải mất thời gian di chuyển, mỗi cá nhân có thể tập trung cao độ hơn và hoàn thành khối lượng công việc vượt trội.',
+            'Bên cạnh đó, các công cụ giao tiếp trực tuyến hiện đại đã giải quyết triệt để rào cản kết nối nhóm, giúp mọi cuộc họp diễn ra nhanh gọn và minh bạch hơn so với làm việc trực tiếp tại văn phòng.'
+          ],
+          presets: [
+            {
+              text: 'Làm việc từ xa chắc chắn là mô hình tối ưu nhất cho mọi doanh nghiệp công nghệ vì nó giúp cắt giảm đáng kể chi phí văn phòng và tăng sự hài lòng của nhân viên.',
+              counter: {
+                stance: 'Khái quát hóa quá mức cho “mọi doanh nghiệp công nghệ”',
+                argument: 'Các nhóm khởi nghiệp giai đoạn đầu hoặc đội ngũ nhiều nhân sự mới thường chịu tổn thất rõ rệt về tốc độ học hỏi chéo và cố vấn khi làm việc từ xa 100%. Chi phí mặt bằng giảm nhưng chi phí phối hợp có thể tăng cao.',
+                source: 'Góc nhìn phản biện · Quản trị tổ chức'
+              },
+              assumption: {
+                stance: 'Giả định tiết kiệm chi phí cố định luôn đồng nghĩa với năng suất dài hạn cao hơn',
+                argument: 'Đoạn văn dùng từ khẳng định tuyệt đối (“chắc chắn”, “tối ưu nhất”, “mọi”) mà không phân tách giữa tác vụ độc lập và công việc sáng tạo cần tương tác mật độ cao.',
+                source: 'Giả định ngầm bị bỏ sót'
+              },
+              sampleDefend: 'Với doanh nghiệp công nghệ có quy trình tài liệu hóa rõ ràng và đội ngũ giàu kinh nghiệm, mô hình từ xa vẫn mang lại lợi thế chi phí và giữ chân nhân sự vượt trội.',
+              sampleAdjust: 'Làm việc từ xa mang lại lợi thế rõ rệt về chi phí văn phòng và tính linh hoạt cho nhiều doanh nghiệp công nghệ có quy trình ổn định, dù hiệu quả còn phụ thuộc vào mức độ trưởng thành của đội ngũ.'
+            },
+            {
+              text: 'Bên cạnh đó, các công cụ giao tiếp trực tuyến hiện đại đã giải quyết triệt để rào cản kết nối nhóm, giúp mọi cuộc họp diễn ra nhanh gọn và minh bạch hơn so với làm việc trực tiếp tại văn phòng.',
+              counter: {
+                stance: 'Công cụ số làm tăng “mệt mỏi cuộc họp” và mất tương tác ngẫu hứng',
+                argument: 'Nhiều khảo sát môi trường làm việc cho thấy số cuộc họp ngắn và tin nhắn rời rạc tăng vọt khi chuyển sang trực tuyến, xé nhỏ thời gian tập trung sâu và làm mất đi các trao đổi ngoài lề tạo dựng niềm tin.',
+                source: 'Góc nhìn phản biện · Giao tiếp tổ chức'
+              },
+              assumption: {
+                stance: 'Coi “truyền đạt được thông tin” tương đương với “kết nối nhóm bền vững”',
+                argument: 'Câu viết mặc định công cụ chat và gọi video đã “giải quyết triệt để” vấn đề con người, bỏ qua sự tin cậy xã hội vốn cần tương tác trực tiếp ở các quyết định nhạy cảm.',
+                source: 'Giả định ngầm bị bỏ sót'
+              },
+              sampleDefend: 'Giao tiếp trực tuyến lưu lại lịch sử văn bản và biên bản rõ ràng, giúp minh bạch trách nhiệm hơn các trao đổi miệng ở văn phòng nếu nhóm đặt kỷ luật họp chặt chẽ.',
+              sampleAdjust: 'Các công cụ giao tiếp trực tuyến giúp tăng tính minh bạch và khả năng lưu vết thông tin, nhưng vẫn đòi hỏi kỷ luật họp chặt chẽ để tránh quá tải tin nhắn và đứt gãy kết nối ngẫu hứng.'
+            }
+          ]
+        },
+
+        own: {
+          kicker: 'Bài nháp của tôi',
+          title: 'Quan điểm cá nhân về kinh tế chia sẻ tại đô thị Việt Nam',
+          paragraphs: [
+            'Các nền tảng gọi xe công nghệ luôn mang lại lợi ích công bằng cho cả tài xế lẫn hành khách nhờ thuật toán định giá minh bạch. Nhờ mô hình này, người lao động phổ thông có thể tự chủ hoàn toàn thời gian mà vẫn đảm bảo thu nhập ổn định lâu dài.',
+            'Do đó, cơ quan quản lý không cần can thiệp sâu vào chính sách chiết khấu hay phúc lợi của nền tảng, để thị trường tự điều tiết theo cung cầu.'
+          ],
+          presets: [
+            {
+              text: 'Các nền tảng gọi xe công nghệ luôn mang lại lợi ích công bằng cho cả tài xế lẫn hành khách nhờ thuật toán định giá minh bạch.',
+              counter: {
+                stance: 'Thuật toán định giá thường là “hộp đen” với chính tài xế và hành khách',
+                argument: 'Tài xế hiếm khi biết rõ cơ chế phân bổ cuốc xe, biến động chiết khấu hay lý do khóa tài khoản tự động. Khi một bên nắm toàn bộ dữ liệu và quyền thay đổi luật chơi, sự công bằng khó tự động xuất hiện.',
+                source: 'Góc nhìn phản biện · Kinh tế nền tảng'
+              },
+              assumption: {
+                stance: 'Giả định thuật toán trung lập và không chịu áp lực tối đa hóa biên lợi nhuận',
+                argument: 'Câu viết mặc định thuật toán tối ưu cho lợi ích chung, trong khi mục tiêu cốt lõi của nền tảng sau giai đoạn mở rộng thường là tối ưu doanh thu trên mỗi chuyến đi.',
+                source: 'Giả định ngầm bị bỏ sót'
+              },
+              sampleDefend: 'So với mô hình xe ôm truyền thống dễ xảy ra tình trạng hét giá, việc hiển thị giá cước trước chuyến đi vẫn tạo ra mức minh bạch vượt trội cho hành khách.',
+              sampleAdjust: 'Các nền tảng gọi xe công nghệ giúp minh bạch hóa giá cước trước chuyến đi cho hành khách, nhưng tính công bằng trong phân bổ cuốc xe và tỷ lệ chiết khấu với tài xế vẫn còn nhiều tranh luận.'
+            },
+            {
+              text: 'Do đó, cơ quan quản lý không cần can thiệp sâu vào chính sách chiết khấu hay phúc lợi của nền tảng, để thị trường tự điều tiết theo cung cầu.',
+              counter: {
+                stance: 'Thiếu khung bảo vệ tối thiểu đẩy rủi ro tai nạn và bảo hiểm về phía tài xế',
+                argument: 'Khi tài xế bị xếp là “đối tác độc lập”, chi phí bảo hiểm y tế, tai nạn nghề nghiệp và khấu hao phương tiện đều do cá nhân gánh chịu — tạo ra ngoại tác xã hội mà thị trường không tự bù đắp.',
+                source: 'Góc nhìn phản biện · Chính sách lao động'
+              },
+              assumption: {
+                stance: 'Giả định tài xế có quyền mặc cả ngang hàng để rời đi khi chính sách bất lợi',
+                argument: 'Thị trường tự điều tiết hiệu quả nhất khi có nhiều nền tảng cạnh tranh thực sự; khi một hai ứng dụng chiếm thị phần áp đảo, người lao động rất ít lựa chọn thay thế tương đương.',
+                source: 'Giả định ngầm bị bỏ sót'
+              },
+              sampleDefend: 'Nếu áp cứng khung phúc lợi như hợp đồng toàn thời gian, nền tảng sẽ tăng giá cước mạnh và thu hẹp cơ hội làm bán thời gian của sinh viên hoặc lao động thời vụ.',
+              sampleAdjust: 'Thay vì ấn định cứng mức chiết khấu, cơ quan quản lý vẫn cần thiết lập chuẩn minh bạch thuật toán và gói bảo hiểm tai nạn tối thiểu để tránh đẩy toàn bộ rủi ro về phía tài xế.'
+            }
+          ]
+        }
+      };
+
+      const BASE_MULTI = 2.8;
+      const BASE_ARG = 2.9;
+
+      const state = {
+        sourceKey: 'sample',
+        editingDraft: false,
+        annotations: { sample: [], ai: [], own: [] },
+        pendingSelection: null,
+        lensOpen: false,
+        frictionMode: null,
+        currentLensData: null,
+        traces: [],
+        scoreMulti: BASE_MULTI,
+        scoreArg: BASE_ARG
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const workspace = $('workspace');
+      const paperStage = $('paperStage');
+      const paperKicker = $('paperKicker');
+      const paperTitle = $('paperTitle');
+      const paperBody = $('paperBody');
+      const canvasNote = $('canvasNote');
+      const hmmPill = $('hmmPill');
+      const lensQuote = $('lensQuote');
+      const hmmLoader = $('hmmLoader');
+      const lensContent = $('lensContent');
+      const lensCards = $('lensCards');
+      const btnClosePanel = $('btnClosePanel');
+      const btnDefend = $('btnDefend');
+      const btnAdjust = $('btnAdjust');
+      const frictionEditor = $('frictionEditor');
+      const frictionTextarea = $('frictionTextarea');
+      const charHint = $('charHint');
+      const btnAutofill = $('btnAutofill');
+      const btnSubmitFriction = $('btnSubmitFriction');
+      const rubricMeter = $('rubricMeter');
+      const rubricReadout = $('rubricReadout');
+      const rubricDelta = $('rubricDelta');
+      const btnReset = $('btnReset');
+      const traceCount = $('traceCount');
+      const traceEmpty = $('traceEmpty');
+      const traceList = $('traceList');
+      const demoLink1 = $('demoLink1');
+      const demoLink2 = $('demoLink2');
+      const draftBar = $('draftBar');
+      const draftEditorWrap = $('draftEditorWrap');
+      const draftTextarea = $('draftTextarea');
+      const btnToggleDraft = $('btnToggleDraft');
+      const btnApplyDraft = $('btnApplyDraft');
+      const toastEl = $('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      function esc(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setStep(activeStep) {
+        document.querySelectorAll('.step-cell').forEach((el) => {
+          const n = Number(el.dataset.step);
+          el.classList.remove('active', 'done');
+          if (n < activeStep) el.classList.add('done');
+          else if (n === activeStep) el.classList.add('active');
+        });
+      }
+
+      function renderRubric(animate) {
+        rubricReadout.textContent = `Đa góc nhìn ${state.scoreMulti.toFixed(1)} · Lập luận ${state.scoreArg.toFixed(1)}`;
+        if (animate) {
+          rubricMeter.classList.remove('pulse');
+          void rubricMeter.offsetWidth;
+          rubricMeter.classList.add('pulse');
+          rubricDelta.classList.add('visible');
+          setTimeout(() => rubricDelta.classList.remove('visible'), 2600);
+        } else {
+          rubricDelta.classList.remove('visible');
+        }
+      }
+
+      function renderCanvas() {
+        const src = SOURCES[state.sourceKey];
+        const anns = state.annotations[state.sourceKey];
+
+        paperKicker.textContent = src.kicker;
+        paperTitle.textContent = src.title;
+
+        draftBar.classList.toggle('visible', state.sourceKey === 'own');
+        draftEditorWrap.style.display = (state.sourceKey === 'own' && state.editingDraft) ? 'block' : 'none';
+        paperBody.style.display = (state.sourceKey === 'own' && state.editingDraft) ? 'none' : 'block';
+        btnToggleDraft.textContent = state.editingDraft ? 'Quay lại đọc bài' : 'Chỉnh sửa bài nháp';
+
+        [demoLink1, demoLink2].forEach((btn, idx) => {
+          const preset = src.presets[idx];
+          if (!preset) {
+            btn.style.display = 'none';
+            return;
+          }
+          btn.style.display = 'inline';
+          const resolved = anns.some((a) => a.originalText === preset.text);
+          btn.classList.toggle('done', resolved);
+          btn.textContent = resolved ? `Câu ${idx + 1} (đã xong)` : `Câu ${idx + 1}`;
+        });
+
+        const html = src.paragraphs.map((para) => {
+          let rendered = esc(para);
+
+          anns.forEach((ann) => {
+            const targetEsc = esc(ann.originalText);
+            if (!rendered.includes(targetEsc)) return;
+            if (ann.action === 'adjust') {
+              const tip = esc(`Câu gốc trước khi sửa: “${ann.originalText}”`);
+              rendered = rendered.replace(
+                targetEsc,
+                `<span class="hl-span hl-adjusted" data-ann-id="${ann.id}" data-tooltip="${tip}">${esc(ann.currentText)}</span>`
+              );
+            } else {
+              const tip = esc(`Đã bảo vệ luận điểm: “${ann.noteText}”`);
+              rendered = rendered.replace(
+                targetEsc,
+                `<span class="hl-span hl-defended" data-ann-id="${ann.id}" data-tooltip="${tip}">${targetEsc}</span>`
+              );
+            }
+          });
+
+          if (state.pendingSelection) {
+            const activeEsc = esc(state.pendingSelection.text);
+            if (rendered.includes(activeEsc) && !anns.some((a) => a.originalText === state.pendingSelection.text)) {
+              rendered = rendered.replace(
+                activeEsc,
+                `<span id="activeHlSpan" class="hl-span hl-active">${activeEsc}</span>`
+              );
+            }
+          }
+
+          return `<p>${rendered}</p>`;
+        }).join('');
+
+        paperBody.innerHTML = html;
+
+        if (state.lensOpen) {
+          canvasNote.textContent = 'Đang đối chất ở bảng Lăng kính bên phải';
+        } else if (state.pendingSelection) {
+          canvasNote.textContent = 'Bấm nút “Hmm... nếu nhìn từ phía ngược lại?” để mở lăng kính';
+        } else {
+          canvasNote.textContent = anns.length
+            ? `Đã ghi nhận ${anns.length} điểm đối chất trên bản thảo`
+            : 'Bôi đen một khẳng định để mở Perspective Lab';
+        }
+      }
+
+      function showPillAboveRect(rect) {
+        const stageRect = paperStage.getBoundingClientRect();
+        const top = Math.max(rect.top - stageRect.top - 52, 8);
+        const rawLeft = rect.left - stageRect.left + rect.width / 2;
+        const left = Math.min(Math.max(rawLeft, 150), stageRect.width - 150);
+        hmmPill.style.top = `${top}px`;
+        hmmPill.style.left = `${left}px`;
+        hmmPill.classList.add('visible');
+      }
+
+      function hidePill() {
+        hmmPill.classList.remove('visible');
+      }
+
+      function getLensData(selectedText, presetIndex) {
+        const src = SOURCES[state.sourceKey];
+        let preset = (presetIndex !== null && presetIndex !== undefined) ? src.presets[presetIndex] : null;
+        if (!preset) {
+          preset = src.presets.find((p) =>
+            p.text === selectedText ||
+            p.text.includes(selectedText) ||
+            selectedText.includes(p.text.slice(0, 30))
+          ) || null;
+        }
+        if (preset) return preset;
+
+        const shortQuote = selectedText.length > 76 ? selectedText.slice(0, 74).trim() + '…' : selectedText;
+        return {
+          counter: {
+            stance: 'Điều kiện biên nào khiến khẳng định này không còn đứng vững?',
+            argument: `Đoạn “${shortQuote}” đang được nêu như một quy luật chung. Khi đặt vào bối cảnh nguồn lực hạn chế hoặc nhóm đối tượng chịu tác động gián tiếp, kết luận có thể đảo chiều — cần chỉ rõ phạm vi áp dụng và bằng chứng đối chứng.`,
+            source: 'Góc nhìn phản biện · Phân tích lập luận'
+          },
+          assumption: {
+            stance: 'Giả định ngầm về quan hệ nhân quả trực tiếp chưa được chứng minh',
+            argument: 'Lập luận đang mặc định nguyên nhân được nêu dẫn thẳng tới kết quả mà chưa xét biến số trung gian. Bổ sung giới hạn phạm vi sẽ giúp câu viết chặt chẽ hơn.',
+            source: 'Giả định ngầm bị bỏ sót'
+          },
+          sampleDefend: 'Trong phạm vi bối cảnh đang bàn, mối liên hệ này vẫn có cơ sở vì tác động chính diễn ra trực tiếp; tôi sẽ bổ sung dẫn chứng thực nghiệm ngay đoạn kế tiếp.',
+          sampleAdjust: selectedText.replace(/\.$/, '') + ' — ít nhất trong những bối cảnh có đủ điều kiện kiểm chứng đi kèm.'
+        };
+      }
+
+      function triggerDemoPreset(idx) {
+        if (state.editingDraft) state.editingDraft = false;
+        const preset = SOURCES[state.sourceKey].presets[idx];
+        if (!preset) return;
+
+        if (state.annotations[state.sourceKey].some((a) => a.originalText === preset.text)) {
+          showToast('Câu này đã được đối chất. Hãy thử câu còn lại hoặc bôi đen một câu khác.');
+          return;
+        }
+
+        closeLens(false);
+        state.pendingSelection = { text: preset.text, presetIndex: idx };
+        renderCanvas();
+        setStep(2);
+
+        requestAnimationFrame(() => {
+          const span = $('activeHlSpan');
+          if (span) {
+            span.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showPillAboveRect(span.getBoundingClientRect());
+          }
+        });
+      }
+
+      function handleMouseSelection() {
+        if (state.lensOpen || state.editingDraft) return;
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+        if (!paperBody.contains(sel.anchorNode) || !paperBody.contains(sel.focusNode)) return;
+
+        const raw = sel.toString().trim();
+        if (raw.length < 14) {
+          hidePill();
+          return;
+        }
+
+        const anchorEl = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+        if (anchorEl && anchorEl.closest('[data-ann-id]')) {
+          showToast('Đoạn này đã được đối chất. Hãy chọn một câu khác.');
+          sel.removeAllRanges();
+          return;
+        }
+
+        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        if (!rect || (rect.width === 0 && rect.height === 0)) return;
+
+        state.pendingSelection = { text: raw, presetIndex: null };
+        setStep(2);
+        showPillAboveRect(rect);
+      }
+
+      function openLens() {
+        if (!state.pendingSelection) return;
+        const { text, presetIndex } = state.pendingSelection;
+
+        hidePill();
+        window.getSelection()?.removeAllRanges();
+
+        state.lensOpen = true;
+        state.frictionMode = null;
+        workspace.classList.add('lens-open');
+        renderCanvas();
+        setStep(3);
+
+        lensQuote.textContent = `“${text}”`;
+        btnDefend.classList.remove('selected');
+        btnAdjust.classList.remove('selected', 'adjust');
+        frictionEditor.classList.remove('visible');
+        frictionTextarea.value = '';
+        btnSubmitFriction.disabled = true;
+
+        lensContent.style.display = 'none';
+        hmmLoader.classList.add('visible');
+
+        const lensData = getLensData(text, presetIndex);
+        state.currentLensData = lensData;
+
+        setTimeout(() => {
+          if (!state.lensOpen) return;
+          hmmLoader.classList.remove('visible');
+          lensCards.innerHTML = `
+            <article class="lens-card">
+              <span class="card-eyebrow">Góc nhìn phản biện</span>
+              <h4>${esc(lensData.counter.stance)}</h4>
+              <p>${esc(lensData.counter.argument)}</p>
+              <div class="card-source">${esc(lensData.counter.source)}</div>
+            </article>
+            <article class="lens-card">
+              <span class="card-eyebrow assumption">Giả định ngầm bị bỏ sót</span>
+              <h4>${esc(lensData.assumption.stance)}</h4>
+              <p>${esc(lensData.assumption.argument)}</p>
+              <div class="card-source">${esc(lensData.assumption.source)}</div>
+            </article>
+          `;
+          lensContent.style.display = 'flex';
+        }, 340);
+      }
+
+      function closeLens(resetStep = true) {
+        state.lensOpen = false;
+        state.frictionMode = null;
+        state.pendingSelection = null;
+        workspace.classList.remove('lens-open');
+        hidePill();
+        renderCanvas();
+        if (resetStep) setStep(state.traces.length > 0 ? 4 : 1);
+      }
+
+      function selectFrictionMode(mode) {
+        if (!state.pendingSelection) return;
+        state.frictionMode = mode;
+        setStep(4);
+
+        btnDefend.classList.toggle('selected', mode === 'defend');
+        btnAdjust.classList.toggle('selected', mode === 'adjust');
+        btnAdjust.classList.toggle('adjust', mode === 'adjust');
+        frictionEditor.classList.add('visible');
+
+        if (mode === 'defend') {
+          frictionTextarea.value = '';
+          frictionTextarea.placeholder = 'Viết 1–2 câu bảo vệ luận điểm trước góc nhìn phản biện trên…';
+          btnSubmitFriction.querySelector('span').textContent = 'Xác nhận bảo vệ luận điểm';
+        } else {
+          frictionTextarea.value = state.pendingSelection.text;
+          frictionTextarea.placeholder = 'Điều chỉnh câu gốc cho chặt chẽ, đa chiều hơn…';
+          btnSubmitFriction.querySelector('span').textContent = 'Cập nhật câu gốc trên bản thảo';
+        }
+
+        validateFriction();
+        frictionTextarea.focus();
+      }
+
+      function validateFriction() {
+        const val = frictionTextarea.value.trim();
+        if (!state.frictionMode || !state.pendingSelection) {
+          btnSubmitFriction.disabled = true;
+          return;
+        }
+        if (state.frictionMode === 'defend') {
+          const ok = val.length >= 18;
+          charHint.textContent = ok
+            ? `Đạt yêu cầu (${val.length} ký tự)`
+            : `Cần thêm ${18 - val.length} ký tự`;
+          btnSubmitFriction.disabled = !ok;
+        } else {
+          const changed = val.length >= 16 && val !== state.pendingSelection.text.trim();
+          charHint.textContent = changed
+            ? 'Câu gốc đã được điều chỉnh'
+            : 'Hãy chỉnh sửa ít nhất một phần so với câu gốc';
+          btnSubmitFriction.disabled = !changed;
+        }
+      }
+
+      function submitFriction() {
+        if (!state.pendingSelection || !state.frictionMode || btnSubmitFriction.disabled) return;
+
+        const orig = state.pendingSelection.text;
+        const inputVal = frictionTextarea.value.trim();
+        const mode = state.frictionMode;
+        const annId = 'ann_' + Date.now();
+
+        state.annotations[state.sourceKey].push({
+          id: annId,
+          originalText: orig,
+          currentText: mode === 'adjust' ? inputVal : orig,
+          action: mode,
+          noteText: inputVal
+        });
+
+        state.traces.unshift({
+          id: annId,
+          action: mode,
+          originalText: orig,
+          resultText: inputVal,
+          time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+        });
+
+        state.scoreMulti = Math.min(4.0, Number((state.scoreMulti + 0.4).toFixed(1)));
+        state.scoreArg = Math.min(4.0, Number((state.scoreArg + 0.3).toFixed(1)));
+        renderRubric(true);
+
+        state.lensOpen = false;
+        state.frictionMode = null;
+        state.pendingSelection = null;
+        workspace.classList.remove('lens-open');
+        hidePill();
+        renderCanvas();
+        renderTraces();
+        setStep(4);
+
+        showToast(
+          mode === 'adjust'
+            ? 'Đã cập nhật câu gốc · +0.4 Đa góc nhìn, +0.3 Lập luận'
+            : 'Đã ghi nhận bảo vệ luận điểm · +0.4 Đa góc nhìn, +0.3 Lập luận'
+        );
+      }
+
+      function renderTraces() {
+        traceCount.textContent = `${state.traces.length} lượt`;
+        if (state.traces.length === 0) {
+          traceEmpty.style.display = 'block';
+          traceList.innerHTML = '';
+          return;
+        }
+        traceEmpty.style.display = 'none';
+        traceList.innerHTML = state.traces.map((t) => {
+          const isAdj = t.action === 'adjust';
+          const shortOrig = t.originalText.length > 74 ? t.originalText.slice(0, 72) + '…' : t.originalText;
+          return `
+            <div class="trace-row">
+              <span class="trace-action ${isAdj ? 'adjust' : ''}">${isAdj ? 'Điều chỉnh câu gốc' : 'Bảo vệ luận điểm'}</span>
+              <div class="trace-body">
+                <span class="trace-orig">${esc(t.time)} · Gốc: “${esc(shortOrig)}”</span>
+                <span>${esc(t.resultText)}</span>
+              </div>
+              <span class="trace-score">+0.4 Đa góc nhìn · +0.3 Lập luận</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* ================= EVENTS ================= */
+      document.querySelectorAll('.source-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const nextKey = tab.dataset.source;
+          if (nextKey === state.sourceKey) return;
+          state.sourceKey = nextKey;
+          state.editingDraft = false;
+          document.querySelectorAll('.source-tab').forEach((t) => {
+            const active = t.dataset.source === nextKey;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          closeLens(false);
+          setStep(1);
+          renderCanvas();
+        });
+      });
+
+      demoLink1.addEventListener('click', () => triggerDemoPreset(0));
+      demoLink2.addEventListener('click', () => triggerDemoPreset(1));
+
+      paperBody.addEventListener('mouseup', () => setTimeout(handleMouseSelection, 10));
+
+      document.addEventListener('mousedown', (e) => {
+        if (!hmmPill.contains(e.target) && !paperBody.contains(e.target) && !e.target.closest('.demo-link')) {
+          if (!state.lensOpen && state.pendingSelection) {
+            state.pendingSelection = null;
+            hidePill();
+            renderCanvas();
+            setStep(state.traces.length > 0 ? 4 : 1);
+          }
+        }
+      });
+
+      hmmPill.addEventListener('mousedown', (e) => e.preventDefault());
+      hmmPill.addEventListener('click', openLens);
+      btnClosePanel.addEventListener('click', () => closeLens(true));
+
+      btnDefend.addEventListener('click', () => selectFrictionMode('defend'));
+      btnAdjust.addEventListener('click', () => selectFrictionMode('adjust'));
+      frictionTextarea.addEventListener('input', validateFriction);
+      frictionTextarea.addEventListener('paste', (e) => {
+        e.preventDefault();
+        showToast('Phần đối chất cần bạn tự diễn đạt bằng lời của mình.');
+      });
+
+      btnAutofill.addEventListener('click', () => {
+        if (!state.currentLensData || !state.frictionMode) return;
+        frictionTextarea.value = state.frictionMode === 'defend'
+          ? state.currentLensData.sampleDefend
+          : state.currentLensData.sampleAdjust;
+        validateFriction();
+      });
+
+      btnSubmitFriction.addEventListener('click', submitFriction);
+
+      btnToggleDraft.addEventListener('click', () => {
+        if (!state.editingDraft) {
+          closeLens(false);
+          draftTextarea.value = SOURCES.own.paragraphs.join('\n\n');
+          state.editingDraft = true;
+        } else {
+          state.editingDraft = false;
+        }
+        renderCanvas();
+      });
+
+      btnApplyDraft.addEventListener('click', () => {
+        const raw = draftTextarea.value.trim();
+        if (raw.length < 30) {
+          showToast('Hãy nhập ít nhất một đoạn văn ngắn (từ 30 ký tự).');
+          return;
+        }
+        SOURCES.own.paragraphs = raw.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+        state.annotations.own = [];
+        state.editingDraft = false;
+        renderCanvas();
+        showToast('Đã nạp bài nháp mới. Bôi đen bất kỳ câu nào để mở lăng kính.');
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.annotations = { sample: [], ai: [], own: [] };
+        state.traces = [];
+        state.scoreMulti = BASE_MULTI;
+        state.scoreArg = BASE_ARG;
+        state.editingDraft = false;
+        renderRubric(false);
+        closeLens(false);
+        setStep(1);
+        renderCanvas();
+        renderTraces();
+        showToast('Đã đặt lại Perspective Lab về trạng thái ban đầu.');
+      });
+
+      renderRubric(false);
+      renderCanvas();
+      renderTraces();
+      setStep(1);
+    })();
+  </script>
+</body>
+</html>

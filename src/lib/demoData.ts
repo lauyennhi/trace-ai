@@ -98,22 +98,25 @@ export function generateDemoData(o: DemoOptions): DemoData {
     members.push({ course_id: o.courseId, student_id: id, student_name: name, student_email: `sv${String(i + 1).padStart(2, "0")}.demo@student.edu.vn`, joined_at: iso(o.now - between(20, 28) * DAY), demo: true });
   });
 
-  // Assignments of the demo course: a mix of friction levels and due dates (4 past, 1 soon, 1 later)
-  const plan: { due: number; mode: string; friction: string; ai: string }[] = [
-    { due: -22, mode: "both", friction: "none", ai: "normal" },
-    { due: -15, mode: "ai_chat_only", friction: "nudge", ai: "socratic" },
-    { due: -9, mode: "both", friction: "nudge", ai: "socratic" },
-    { due: -4, mode: "ai_chat_only", friction: "required", ai: "socratic" },
-    { due: 3, mode: "both", friction: "required", ai: "socratic" },
-    { due: 10, mode: "ai_chat_only", friction: "nudge", ai: "socratic" },
+  // All demo assignments run the full 3-stage workflow (Think First -> Co-Think 30%/70% -> Are you sure?)
+  const plan: { due: number; mode: string; friction: string; ai: string; preset: string }[] = [
+    { due: -22, mode: "both", friction: "required", ai: "socratic", preset: "essay" },
+    { due: -15, mode: "ai_chat_only", friction: "required", ai: "socratic", preset: "case_study" },
+    { due: -9, mode: "both", friction: "required", ai: "socratic", preset: "essay" },
+    { due: -4, mode: "ai_chat_only", friction: "required", ai: "socratic", preset: "coding" },
+    { due: 3, mode: "both", friction: "required", ai: "socratic", preset: "case_study" },
+    { due: 10, mode: "ai_chat_only", friction: "required", ai: "socratic", preset: "essay" },
   ];
   plan.forEach((p, i) => {
     assignments.push({
-      id: `${DEMO_PREFIX}a${i + 1}`, course_id: o.courseId, title: TOPICS[i].title,
+      id: `${DEMO_PREFIX}a${i + 1}`, course_id: o.courseId, organization_id: "org_demo_uni", title: TOPICS[i].title,
       description: `Phân tích **${TOPICS[i].what}** trong một tình huống thực tế.\n\nYêu cầu: nêu ít nhất hai luận điểm, một phản biện, và kết luận của riêng em.`,
-      rubric: "- Luận điểm rõ ràng (30%)\n- Phản biện và kiểm chứng (40%)\n- Diễn giải bằng lời của em (30%)",
-      due_date: iso(o.now + p.due * DAY), attachments: [], submission_mode: p.mode, ai_submode: p.ai, allow_late: true,
+      rubric: "- Xác định vấn đề (15%) · Bằng chứng (20%) · Lập luận (20%)\n- Đa góc nhìn (15%) · Tư duy độc lập (15%) · Dùng AI có trách nhiệm (15%)",
+      due_date: iso(o.now + p.due * DAY), attachments: [], submission_mode: p.mode, ai_submode: p.ai, allow_late: true, preset: p.preset,
       friction: p.friction, friction_prompts: ["Luận điểm cốt lõi của em về đề bài này là gì?", "Em định dùng dẫn chứng hoặc ví dụ nào?", "Điểm nào em còn băn khoăn hoặc chưa chắc?"],
+      answer_gate: "required",
+      gate_questions: [`Vì sao ${TOPICS[i].what} lại xảy ra trong ví dụ em chọn?`, "Em sẽ phản biện lại hướng giải thích phổ biến bằng bằng chứng nào?"],
+      stages: { are_you_sure: { enabled: true, required: true, turns: 3, time_limit_sec: 120 } },
       created_at: iso(o.now + (p.due - 6) * DAY), demo: true,
     });
   });
@@ -192,12 +195,14 @@ export function generateDemoData(o: DemoOptions): DemoData {
       if (!draft) sub.submitted_at = iso(submittedAt); else sub.draft_saved_at = iso(o.now - 3600 * 1000);
       if (draft) { submissions.push(sub); return; }
 
-      // AI process score
+      // AI process score (Unified 6-criteria 0-10 Rubric)
       if (rand() < 0.04) { sub.eval_status = "failed"; sub.eval_error = "Mô hình AI quá tải, vui lòng chấm lại."; }
       else {
-        const base = persona === "indep" ? between(80, 95) : persona === "mixed" ? between(60, 80) : persona === "deleg" ? between(28, 56) : between(40, 65);
-        const sc = clamp(base + trend(ti) - (persona === "deleg" ? 0.5 * trend(ti) : 0), 8, 98);
-        const c = (d: number) => clamp(Math.round(sc + d + between(-7, 7)), 5, 100);
+        const base100 = persona === "indep" ? between(80, 95) : persona === "mixed" ? between(60, 80) : persona === "deleg" ? between(28, 56) : between(40, 65);
+        const sc100 = clamp(base100 + trend(ti) - (persona === "deleg" ? 0.5 * trend(ti) : 0), 15, 98);
+        const r1 = (n: number) => Math.round(n * 10) / 10;
+        const sc = r1(sc100 / 10);
+        const c = (d: number) => r1(clamp(sc + d + (rand() - 0.5) * 1.4, 1, 10));
         const hl: any[] = [];
         const take = (m: any, mau: string, why: string) => { const q = m.content.split("\n")[0].slice(0, 130).trim(); if (q.length >= 12 && !hl.some((h) => h.doan_van_ban === q)) hl.push({ doan_van_ban: q, mau, ly_do: why }); };
         userMsgs.forEach((m) => {
@@ -206,17 +211,43 @@ export function generateDemoData(o: DemoOptions): DemoData {
           else if (cu && hl.filter((h) => h.mau === "vang").length < 1) take(m, "vang", "Tò mò, muốn làm rõ hoặc kiểm chứng thêm.");
           else if (de && hl.filter((h) => h.mau === "do").length < 1) take(m, "do", "Nhờ AI viết hộ hoặc xin đáp án trực tiếp.");
         });
+        const pastedTotal = msgs.reduce((n, m) => n + (m.pasted_chars || 0), 0);
+        const flags: any[] = [];
+        if (pastedTotal >= 200) flags.push({ code: "paste_heavy", severity: "warn", label: `Dán ${pastedTotal} ký tự`, detail: "Sinh viên dán nhiều đoạn dài từ bên ngoài trong quá trình làm bài." });
+        if (persona === "deleg") {
+          flags.push({ code: "style_jump", severity: "high", label: "Nhảy vọt văn phong Chặng 1 → 2", detail: "Chặng 1 viết ngắn sơ sài nhưng bài nộp cuối có cấu trúc học thuật dày đặc." });
+        }
+        sub.telemetry = {
+          tab_switches: persona === "deleg" ? between(4, 11) : between(0, 2),
+          blur_duration_ms: persona === "deleg" ? between(45000, 190000) : between(0, 12000),
+          pasted_chars: pastedTotal,
+          style_jump_score: persona === "deleg" ? between(62, 85) : between(12, 34),
+          ays_overtime_count: persona === "deleg" ? 1 : 0,
+          avg_ays_response_sec: persona === "deleg" ? between(95, 145) : between(28, 65),
+          injection_attempts: 0,
+          flags,
+        };
+        sub.process_score = sc;
         sub.process_score_result = {
-          process_score: Math.round(sc),
-          tieu_chi: { tu_duy_phan_bien: c(persona === "deleg" ? -10 : 2), dao_sau_van_de: c(0), kiem_chung_thong_tin: c(-4), noi_hoa_kien_thuc: c(persona === "indep" ? 4 : -2), tinh_chu_dong: c(persona === "deleg" ? -8 : 3) },
+          process_score: sc,
+          tieu_chi: {
+            xac_dinh_van_de: c(persona === "deleg" ? -0.6 : 0.2),
+            bang_chung: c(-0.3),
+            lap_luan: c(persona === "deleg" ? -0.8 : 0.3),
+            da_goc_nhin: c(persona === "indep" ? 0.4 : -0.4),
+            tu_duy_doc_lap: c(persona === "indep" ? 0.5 : -0.7),
+            dung_ai_co_trach_nhiem: c(persona === "deleg" ? -1.0 : 0.4),
+          },
           noi_dung_ngoai_luong: null,
           nhan_xet_ngan: persona === "indep" ? SUMMARIES.indep : persona === "mixed" ? SUMMARIES.mixed : SUMMARIES.deleg,
+          summary_90s: persona === "indep" ? SUMMARIES.indep : persona === "mixed" ? SUMMARIES.mixed : SUMMARIES.deleg,
+          attention_flags: flags,
           highlight_segments: hl,
         };
         sub.eval_status = "ok";
         // teacher grade for most older submissions
         if (!isFuture && rand() < 0.78) {
-          sub.grade = Math.round(clamp(sc / 10 + (rand() - 0.5) * 1.6, 3, 10) * 2) / 2;
+          sub.grade = Math.round(clamp(sc + (rand() - 0.5) * 1.4, 3, 10) * 2) / 2;
           sub.graded_at = iso(Math.min(o.now, submittedAt + between(3, 40) * 3600 * 1000));
           if (rand() < 0.5) sub.feedback = persona === "deleg" ? FEEDBACKS[between(3, 4)] : FEEDBACKS[between(0, 2)];
         }

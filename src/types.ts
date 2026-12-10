@@ -1,4 +1,21 @@
-export type UserRole = 'teacher' | 'student' | 'admin';
+import type { PasteMode } from "./lib/paste";
+import type { CoachNote } from "./lib/coach";
+import type { FrictionLevel, ChatIntent } from "./lib/friction";
+import type { AnswerGate, GateInfo } from "./lib/gate";
+
+export type UserRole = "teacher" | "student" | "admin";
+export type PlanTier = "plg_free" | "lecturer_pro" | "school_license";
+export type LeadStatus = "new" | "contacted" | "pilot" | "won" | "archived";
+
+export interface Organization {
+  id: string;
+  name: string;
+  plan: PlanTier;
+  max_courses: number;
+  max_students: number;
+  domain?: string;
+  created_at: string;
+}
 
 export interface User {
   id: string;
@@ -6,6 +23,11 @@ export interface User {
   email: string;
   role: UserRole;
   avatar: string;
+  organization_id?: string;
+  organization_name?: string;
+  plan?: PlanTier;
+  quota?: { plan?: PlanTier; courses_used: number; courses_max: number; students_used: number; students_max: number };
+  auth_provider?: "password" | "google" | "microsoft";
   active?: boolean;
   last_seen?: string;
   permissions?: string[];
@@ -15,6 +37,7 @@ export interface User {
 
 export interface Course {
   id: string;
+  organization_id?: string;
   name: string;
   code: string;
   teacher_id: string;
@@ -22,7 +45,7 @@ export interface Course {
   semester: string;
   description: string;
   invite_code?: string;
-  accent_color: string; // Hex or tailwind class for card visual differentiation
+  accent_color: string;
   /** Class materials the AI stays close to. The client only ever receives names and sizes. */
   materials?: { id: string; name: string; chars: number; added_at?: string }[];
   created_at: string;
@@ -40,17 +63,12 @@ export interface CourseMember {
   student_name: string;
   student_email: string;
   student_avatar?: string;
+  student_code?: string;
   joined_at: string;
 }
 
-import type { PasteMode } from "./lib/paste";
-import type { CoachNote } from "./lib/coach";
-import type { L2Config, L2Work, L2Result, L2ErrorReport } from './lib/l2';
-import type { FrictionLevel, ChatIntent } from './lib/friction';
-import type { AnswerGate, GateInfo } from './lib/gate';
-
-export type SubmissionMode = 'file_only' | 'ai_chat_only' | 'both' | 'writing_l2';
-export type AISubmode = 'normal' | 'socratic';
+export type SubmissionMode = "file_only" | "ai_chat_only" | "both";
+export type AISubmode = "normal" | "socratic";
 
 export interface AssignmentAttachment {
   id: string;
@@ -62,74 +80,104 @@ export interface AssignmentAttachment {
 
 export interface Assignment {
   id: string;
+  organization_id?: string;
   course_id: string;
   title: string;
   description: string;
   rubric: string;
-  due_date: string; // ISO string
+  due_date: string;
   attachments: AssignmentAttachment[];
   submission_mode: SubmissionMode;
   ai_submode: AISubmode;
   allow_late?: boolean;
-  /** Input friction for AI-chat assignments: how much the student must write before the AI answers. Missing = "none". */
+  preset?: string;
+  /** Input friction for AI-chat assignments (Stage 1: Think First). */
   friction?: FrictionLevel;
-  /** Whether pasting / copying is blocked inside this assignment. Missing = "track". */
+  /** Whether pasting / copying is blocked inside this assignment. */
   paste_mode?: PasteMode;
-  /** Live coaching note under each student turn. Missing = on. */
+  /** Live coaching note under each student turn. */
   live_coach?: boolean;
-  /** Stage settings: Are you sure?. Missing = off. (Perspective Lab is a separate mode, not a stage.) */
+  /** Stage 3 settings: Are you sure?. */
   stages?: {
-    are_you_sure?: { enabled: boolean; required: boolean; turns: number };
+    are_you_sure?: { enabled: boolean; required: boolean; turns: number; time_limit_sec?: number };
   };
   friction_prompts?: string[];
-  /** Blur-to-Unlock: how the AI's answer is gated. Missing = "none". */
+  /** Stage 2 Blur-to-Unlock (30%/70%). */
   answer_gate?: AnswerGate;
-  /** Only for submission_mode 'writing_l2'. The answer key (errors) is stripped for students. */
-  l2?: L2Config;
+  /** Optional teacher-prepared unlock questions (1..5). */
+  gate_questions?: string[];
   created_at: string;
   submitted_count?: number;
   ungraded_count?: number;
   member_count?: number;
   my_grade?: number;
-  // Computed for current student
   submission_status?: SubmissionStatus;
   submitted_at?: string;
   my_process_score?: number;
 }
 
-export type SubmissionStatus = 'draft' | 'submitted' | 'late' | 'not_submitted';
+export type SubmissionStatus = "draft" | "submitted" | "late" | "not_submitted";
 
 export interface ProcessCriteria {
-  tu_duy_phan_bien: number; // 0-100
-  dao_sau_van_de: number; // 0-100
-  kiem_chung_thong_tin: number; // 0-100
-  noi_hoa_kien_thuc: number; // 0-100
-  tinh_chu_dong: number; // 0-100
+  xac_dinh_van_de: number; // 0-10
+  bang_chung: number; // 0-10
+  lap_luan: number; // 0-10
+  da_goc_nhin: number; // 0-10
+  tu_duy_doc_lap: number; // 0-10
+  dung_ai_co_trach_nhiem: number; // 0-10
+}
+
+export interface AttentionFlag {
+  code: string;
+  severity: "info" | "warn" | "high";
+  label: string;
+  detail: string;
+}
+
+export interface TelemetrySummary {
+  tab_switches: number;
+  blur_duration_ms: number;
+  pasted_chars: number;
+  keystroke_count?: number;
+  style_jump_score: number;
+  ays_overtime_count: number;
+  avg_ays_response_sec: number | null;
+  injection_attempts: number;
+  flags: AttentionFlag[];
+}
+
+export interface AiCostSummary {
+  total_cost_vnd: number;
+  total_cost_usd: number;
+  input_tokens: number;
+  output_tokens: number;
+  tier1_calls: number;
+  tier2_calls: number;
 }
 
 export interface HighlightSegment {
   doan_van_ban: string;
-  mau: 'xanh' | 'vang' | 'do';
+  mau: "xanh" | "vang" | "do";
   ly_do: string;
-  /** Which stage the quote comes from (optional; older results have none). */
-  stage?: 'think_first' | 'co_think' | 'are_you_sure';
+  stage?: "think_first" | "co_think" | "are_you_sure";
 }
 
 export interface ProcessScoreResult {
-  process_score: number;
+  process_score: number; // 0-10 (1 decimal)
   tieu_chi: ProcessCriteria;
   noi_dung_ngoai_luong: string | null;
   nhan_xet_ngan: string;
+  summary_90s?: string;
+  attention_flags?: AttentionFlag[];
   highlight_segments: HighlightSegment[];
-  /** Highlights the grader proposed whose quote was not in the evidence, and were therefore dropped. */
   dropped_quotes?: number;
-  /** Model that produced this grade. */
   eval_model?: string;
   evidence_truncated?: boolean;
 }
 
 export interface Submission {
   id: string;
+  organization_id?: string;
   assignment_id: string;
   student_id: string;
   student_name: string;
@@ -139,43 +187,40 @@ export interface Submission {
   submitted_files: AssignmentAttachment[];
   submitted_text: string;
   chat_session_id?: string;
-  process_score?: number;
+  process_score?: number; // 0-10
   process_score_result?: ProcessScoreResult;
+  telemetry?: TelemetrySummary;
+  ai_cost?: AiCostSummary;
+  grade_history?: { at: string; actor_name: string; old_grade?: number; new_grade: number; reason?: string }[];
   status: SubmissionStatus;
   notes?: string;
   grade?: number;
   feedback?: string;
   graded_at?: string;
-  l2_work?: L2Work;
-  l2_result?: L2Result;
-  l2_report?: L2ErrorReport;
-  l2_teacher_scores?: Record<string, number>;
-  eval_status?: 'ok' | 'failed' | 'skipped';
+  eval_status?: "ok" | "done" | "evaluating" | "failed" | "skipped";
   eval_error?: string;
   draft_saved_at?: string;
 }
 
 export interface ChatMessage {
   id: string;
-  role: 'user' | 'model';
-  phase?: 'prompt' | 'critique';
-  /** "intent" = the student's own first ideas written before the AI answered (input friction). */
-  kind?: 'intent';
-  /** Characters pasted into this message (not typed). */
+  role: "user" | "model";
+  kind?: "intent";
   pasted_chars?: number;
-  /** Times the student tried to paste/copy while the teacher had blocked it. */
   paste_attempts?: number;
-  /** Live coaching note the system attached to this student turn. */
   coach?: CoachNote;
-  /** Set when the student pushed the AI to hand over the answer (Socratic mode). */
   pressure?: string;
-  /** Set on AI replies the Socratic guard had to redo or replace. */
-  guard?: 'regenerated' | 'fallback';
-  /** Which stage this message belongs to. Missing = Co-Think (older messages). */
-  stage?: 'co_think' | 'are_you_sure';
-  /** Are-you-sure metadata: the AI's issue type on a question, the classification of the student's answer. */
-  ays?: { issue_type?: string; response_type?: string; quote?: string };
-  /** Present on AI answers that were gated (Blur-to-Unlock). */
+  guard?: "regenerated" | "fallback";
+  stage?: "co_think" | "are_you_sure";
+  ays?: {
+    issue_type?: string;
+    response_type?: string;
+    quote?: string;
+    asked_at?: string;
+    time_limit_sec?: number;
+    response_time_sec?: number;
+    overtime?: boolean;
+  };
   gate?: GateInfo;
   content: string;
   timestamp: string;
@@ -183,15 +228,16 @@ export interface ChatMessage {
 
 export interface ChatSession {
   id: string;
+  organization_id?: string;
   submission_id?: string;
   assignment_id: string;
   student_id: string;
   messages: ChatMessage[];
   intent?: ChatIntent;
+  telemetry_raw?: { tab_switches?: number; blur_duration_ms?: number; keystroke_count?: number; injection_attempts?: number };
 }
 
 export interface StudentStat {
-  /** AI process score of each evaluated submission, oldest first (for the sparkline). */
   scores?: number[];
   student_id: string;
   student_name: string;
@@ -226,7 +272,6 @@ export interface ClassStats {
   students: StudentStat[];
   average_grade?: number | null;
   heatmap?: { enough: boolean; evaluated: number; min?: number; cols?: string[]; rows?: string[]; cells?: number[][]; share?: { high: number; mid: number; low: number } };
-  /** Anonymous, aggregated behaviour indicators (never per student; hidden below a minimum cohort). */
   behavior?: {
     enough: boolean;
     students: number;
@@ -240,12 +285,17 @@ export interface ClassStats {
     lab?: { students: number; events: number; defend_rate: number | null; adjust_rate: number | null } | null;
     ays?: { answered: number; distribution: Record<string, number> } | null;
   };
-  l2?: {
-    assignments: number;
-    evaluated: number;
-    dimensions: { key: string; name: string; avg: number | null; distribution: number[] }[];
-    missed_errors: { assignment_title: string; type: string; text: string; missed: number; total: number }[];
-  };
+}
+
+export interface AuditLogEntry {
+  id: string;
+  organization_id?: string;
+  actor_id: string;
+  actor_name: string;
+  action: string;
+  target: string;
+  detail?: string;
+  created_at: string;
 }
 
 export interface AppNotification {
@@ -255,4 +305,32 @@ export interface AppNotification {
   link: string;
   read: boolean;
   created_at: string;
+}
+
+export interface LeadRecord {
+  id: string;
+  organization_name: string;
+  contact_name?: string;
+  email: string;
+  phone?: string;
+  role?: string;
+  estimated_students?: number;
+  status: LeadStatus;
+  source?: string;
+  note?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ValidationStudyReport {
+  sample_size: number;
+  graded_pairs: number;
+  pearson_r: number | null;
+  mae_10: number | null;
+  within_1pt_pct: number | null;
+  avg_time_saved_pct: number;
+  stage_completion_pct: number;
+  teacher_retention_pct: number;
+  criteria_averages: Record<string, number>;
+  generated_at: string;
 }

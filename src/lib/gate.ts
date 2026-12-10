@@ -22,6 +22,20 @@ export const GATE_TEASER_MIN = 220;
 export const GATE_TEASER_MAX = 320;
 export const GATE_MIN_ANSWERS = 2;
 export const GATE_MIN_CHARS = 30;
+export const GATE_MAX_QUESTIONS = 5;
+
+export const DEFAULT_GATE_QUESTIONS: string[] = [
+  "Theo em, luận điểm cốt lõi để trả lời phần này là gì?",
+  "Em định dùng dẫn chứng hoặc ví dụ cụ thể nào để chứng minh?",
+];
+
+export function cleanGateQuestions(raw: any): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((q) => (typeof q === "string" ? q.trim().slice(0, 240) : ""))
+    .filter(Boolean)
+    .slice(0, GATE_MAX_QUESTIONS);
+}
 
 export const isAnswerGate = (v: any): v is AnswerGate => ANSWER_GATES.includes(v);
 

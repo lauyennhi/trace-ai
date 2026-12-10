@@ -16,26 +16,44 @@ export const STAGE_LABEL: Record<StageId, { name: string; en: string; hint: stri
 
 export const MIN_COTHINK_TURNS = 3;
 export const AYS_TURNS = { min: 1, max: 5, default: 3 };
+export const AYS_TIME_LIMIT = { min: 60, max: 180, default: 120 };
 
 /** Perspective Lab (separate mode): lengths enforced by the server. */
 export const LAB_LIMITS = { minText: 80, maxText: 20000, minSel: 20, maxSel: 1500, minRebut: 20, minAfter: 10, maxAfter: 3000, maxTitle: 80, maxTopic: 200 };
 
 export interface StageConfig {
-  are_you_sure: { enabled: boolean; required: boolean; turns: number };
+  are_you_sure: { enabled: boolean; required: boolean; turns: number; time_limit_sec: number };
 }
 
-/** Reads an assignment's stage settings. Assignments created before stages existed have "Are you sure?" switched off. */
+/** Reads an assignment's stage settings. New chat assignments default to 3-stage workflow with Are you sure? active (120s/turn). */
 export function stageConfig(a: any): StageConfig {
-  const ays = a?.stages?.are_you_sure || {};
-  const turns = Math.round(Number(ays.turns));
-  return { are_you_sure: { enabled: ays.enabled === true, required: ays.required !== false, turns: Number.isFinite(turns) ? Math.min(AYS_TURNS.max, Math.max(AYS_TURNS.min, turns)) : AYS_TURNS.default } };
+  const ays = a?.stages?.are_you_sure;
+  const turns = Math.round(Number(ays?.turns));
+  const tl = Math.round(Number(ays?.time_limit_sec));
+  const isFileOnly = a?.submission_mode === "file_only";
+  const enabled = isFileOnly ? false : ays ? ays.enabled === true : Boolean(a?.stages === undefined);
+  return {
+    are_you_sure: {
+      enabled,
+      required: ays ? ays.required !== false : true,
+      turns: Number.isFinite(turns) ? Math.min(AYS_TURNS.max, Math.max(AYS_TURNS.min, turns)) : AYS_TURNS.default,
+      time_limit_sec: Number.isFinite(tl) ? Math.min(AYS_TIME_LIMIT.max, Math.max(AYS_TIME_LIMIT.min, tl)) : AYS_TIME_LIMIT.default,
+    },
+  };
 }
 
 /** Cleans what a teacher sends. Only chat assignments can have the stage. Returns the object to store on the assignment. */
 export function cleanStages(raw: any, submissionMode: string) {
   const chat = submissionMode === "ai_chat_only" || submissionMode === "both";
-  const cfg = stageConfig({ stages: raw });
-  return { are_you_sure: { enabled: chat && cfg.are_you_sure.enabled, required: cfg.are_you_sure.required, turns: cfg.are_you_sure.turns } };
+  const cfg = stageConfig({ stages: raw, submission_mode: submissionMode });
+  return {
+    are_you_sure: {
+      enabled: chat && cfg.are_you_sure.enabled,
+      required: cfg.are_you_sure.required,
+      turns: cfg.are_you_sure.turns,
+      time_limit_sec: cfg.are_you_sure.time_limit_sec,
+    },
+  };
 }
 
 type Msg = { role: string; kind?: string; stage?: string };

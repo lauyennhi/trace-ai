@@ -1,0 +1,3344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceEdu — Giảng viên, Nhà trường & LMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --surface-muted: #F5F5F3;
+      --ink: #0A0D12;
+      --ink-700: #2C323B;
+      --ink-500: #5A616E;
+      --ink-400: #878E9B;
+      --line: rgba(10, 13, 18, 0.08);
+      --line-strong: rgba(10, 13, 18, 0.16);
+      --cobalt: #004E9A;
+      --cobalt-hover: #003B75;
+      --cobalt-soft: #EEF4FB;
+      --cobalt-line: rgba(0, 78, 154, 0.22);
+
+      --emerald: #0F7A4B;
+      --emerald-soft: #EEF7F2;
+      --emerald-line: rgba(15, 122, 75, 0.22);
+
+      --amber: #9A5B00;
+      --amber-soft: #FDF6EA;
+      --amber-line: rgba(154, 91, 0, 0.22);
+
+      --red: #B81D38;
+      --red-soft: #FDEFF2;
+      --red-line: rgba(184, 29, 56, 0.22);
+
+      --font-sans: 'Plus Jakarta Sans', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-vi: 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-vi);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    .serif-italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .kicker {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-400);
+    }
+
+    /* =====================================================
+       TOP NAVIGATION BAR (Translucent Editorial Hairline)
+       ===================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 58px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .role-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--ink-500);
+      border: 1px solid var(--line-strong);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-500);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover { color: var(--ink); }
+
+    .nav-tab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-line);
+      line-height: 1.35;
+    }
+
+    .nav-tab.active .nav-badge {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .teacher-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 11px 3px 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-700);
+    }
+
+    .teacher-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =====================================================
+       BUTTONS & PILLS
+       ===================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-cobalt {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+    .btn-cobalt:hover { background: var(--cobalt-hover); }
+
+    .btn-ink {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .btn-ink:hover { background: #1F242D; }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .btn-outline:hover { background: var(--surface-muted); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-500);
+      padding: 0 10px;
+    }
+    .btn-ghost:hover { color: var(--ink); background: var(--surface-muted); }
+
+    .btn-sm { height: 30px; padding: 0 12px; font-size: 12px; }
+    .btn-lg { height: 42px; padding: 0 20px; font-size: 13.5px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+      color: var(--ink-700);
+      white-space: nowrap;
+    }
+
+    .pill-cobalt { background: var(--cobalt-soft); color: var(--cobalt); border-color: var(--cobalt-line); }
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-line); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+    .pill-red { background: var(--red-soft); color: var(--red); border-color: var(--red-line); }
+
+    /* =====================================================
+       MAIN CONTAINER & CARDS
+       ===================================================== */
+    .shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 32px 28px 72px;
+    }
+
+    .view-section {
+      display: none;
+      animation: reveal 0.2s ease-out;
+    }
+    .view-section.active { display: block; }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+    }
+
+    .card-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-500);
+    }
+
+    .card-body { padding: 20px 22px; }
+
+    /* =====================================================
+       VIEW 1: BÀN LÀM VIỆC
+       ===================================================== */
+    .editorial-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .greeting-h1 {
+      margin: 6px 0 0;
+      font-family: var(--font-sans);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .greeting-h1 .serif-italic {
+      font-size: 36px;
+      color: var(--cobalt);
+      margin-left: 6px;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      margin-bottom: 26px;
+    }
+
+    .metric-cell {
+      padding: 16px 20px;
+      border-right: 1px solid var(--line);
+    }
+    .metric-cell:last-child { border-right: none; }
+
+    .metric-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-500);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-family: var(--font-sans);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .metric-val.cobalt { color: var(--cobalt); }
+    .metric-val.emerald { color: var(--emerald); }
+    .metric-val.amber { color: var(--amber); }
+
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .assign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .assign-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 15px 16px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .assign-item:hover { border-color: var(--line-strong); }
+
+    .assign-item.active {
+      border-color: var(--cobalt);
+      box-shadow: inset 3px 0 0 var(--cobalt);
+    }
+
+    .assign-course {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cobalt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .assign-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .assign-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-500);
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .context-bar {
+      padding: 18px 22px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .context-bar h2 {
+      margin: 4px 0 10px;
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* 6-Criteria Monochrome Cobalt/Emerald Matrix */
+    .matrix-wrap { overflow-x: auto; }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+      min-width: 520px;
+    }
+
+    .matrix-table th {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-500);
+      padding-bottom: 6px;
+      text-align: center;
+    }
+
+    .matrix-table th.col-crit {
+      text-align: left;
+      width: 140px;
+      padding-left: 2px;
+    }
+
+    .matrix-table td.crit-name-cell {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-700);
+      white-space: nowrap;
+      padding-right: 8px;
+    }
+
+    .mx-cell {
+      height: 32px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 0.12s ease, outline 0.12s ease;
+    }
+
+    .mx-cell:hover {
+      transform: scale(1.05);
+      outline: 1.5px solid var(--ink);
+      outline-offset: 1px;
+    }
+
+    .mx-1 { background: #F1F5FA; color: #3E5D7C; }
+    .mx-2 { background: #CBE0F5; color: #004E9A; }
+    .mx-3 { background: #4F8FCC; color: #FFFFFF; }
+    .mx-4 { background: #004E9A; color: #FFFFFF; }
+    .mx-5 { background: #0F7A4B; color: #FFFFFF; }
+
+    .mx-student-btn {
+      border: none;
+      background: transparent;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-500);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .mx-student-btn:hover { background: var(--cobalt-soft); color: var(--cobalt); }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-500);
+    }
+
+    .legend-swatches { display: inline-flex; gap: 3px; }
+    .legend-swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+    .matrix-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-500);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 3 Behavior & AI-Transparency Indicators */
+    .indicators-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ind-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 16px 18px;
+    }
+
+    .ind-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-400);
+      margin-bottom: 6px;
+    }
+
+    .ind-num {
+      font-family: var(--font-sans);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .ind-desc {
+      font-size: 12px;
+      color: var(--ink-500);
+      line-height: 1.45;
+    }
+
+    /* Submissions Table */
+    .filter-seg {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-500);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .filter-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(10, 13, 18, 0.06);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-400);
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #FCFBF9;
+    }
+
+    .data-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .data-table tbody tr:hover { background: var(--cobalt-soft); }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+
+    .st-cell { display: flex; align-items: center; gap: 10px; }
+
+    .st-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .st-name { font-weight: 600; color: var(--ink); }
+    .st-meta { font-size: 11.5px; color: var(--ink-400); }
+
+    /* =====================================================
+       VIEW 2: GIAO BÀI (3-Stage Editorial Builder)
+       ===================================================== */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .stack-20 { display: flex; flex-direction: column; gap: 20px; }
+
+    .stage-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      border: 1px solid var(--cobalt-line);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .field { margin-bottom: 15px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-700);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--ink-500);
+      margin-top: 5px;
+    }
+
+    .form-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(0, 78, 154, 0.1);
+    }
+
+    .textarea { resize: vertical; min-height: 78px; line-height: 1.6; }
+
+    /* 6-Criteria Rubric 0-4 Scale Table */
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      overflow: hidden;
+      font-size: 12px;
+    }
+
+    .rubric-table th {
+      background: var(--surface-muted);
+      color: var(--ink-500);
+      font-weight: 600;
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rubric-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      color: var(--ink-700);
+      line-height: 1.45;
+    }
+
+    .rubric-table tr:last-child td { border-bottom: none; }
+
+    .rubric-crit-cell {
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Radio segment & Switch */
+    .seg-radio {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-radio-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-500);
+    }
+
+    .seg-radio-btn.active {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .toggle-row:first-child { padding-top: 0; }
+    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .toggle-title { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .toggle-desc { font-size: 12px; color: var(--ink-500); margin-top: 2px; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #D0D4DC;
+      border-radius: 999px;
+      transition: background 0.16s ease;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: transform 0.16s ease;
+      box-shadow: 0 1px 2px rgba(10, 13, 18, 0.18);
+    }
+    .switch input:checked + .slider { background: var(--cobalt); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+
+    /* Dynamic Unlock Questions */
+    .unlock-panel {
+      margin: 12px 0 14px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+    }
+    .unlock-panel.disabled { opacity: 0.45; pointer-events: none; }
+
+    .unlock-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .unlock-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .unlock-idx {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .unlock-del {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      color: var(--ink-400);
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .unlock-del:hover { background: var(--red-soft); color: var(--red); }
+
+    .add-q-row { display: flex; gap: 8px; }
+
+    .count-group { display: inline-flex; gap: 6px; }
+    .count-btn {
+      width: 34px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-500);
+    }
+    .count-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .sticky-rail { position: sticky; top: 78px; }
+
+    .preview-timeline { display: flex; flex-direction: column; gap: 14px; }
+    .pt-step {
+      padding-left: 16px;
+      border-left: 2px solid var(--cobalt);
+    }
+    .pt-step.off { border-left-color: var(--line-strong); opacity: 0.55; }
+    .pt-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .pt-desc { font-size: 12px; color: var(--ink-500); margin-top: 2px; line-height: 1.45; }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+    }
+
+    /* =====================================================
+       VIEW 3: CHẤM ĐIỂM (Split Workbench + Draft Timeline)
+       ===================================================== */
+    .grading-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .student-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+      flex-wrap: wrap;
+    }
+
+    .st-tab {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-500);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .st-tab.active { background: var(--cobalt-soft); color: var(--cobalt); font-weight: 600; }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .dot-amber { background: var(--amber); }
+    .dot-emerald { background: var(--emerald); }
+
+    .grading-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 356px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .radar-split {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+    }
+
+    .crit-bars { display: flex; flex-direction: column; gap: 10px; }
+    .crit-bar-row {
+      display: grid;
+      grid-template-columns: 104px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+    }
+    .crit-bar-label { font-size: 12.5px; font-weight: 600; color: var(--ink-700); }
+    .crit-track {
+      height: 6px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .crit-fill { height: 100%; background: var(--cobalt); border-radius: 999px; transition: width 0.2s ease; }
+    .crit-fill.high { background: var(--emerald); }
+    .crit-num {
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--ink);
+    }
+
+    .thesis-quote {
+      background: var(--bg);
+      border-left: 2.5px solid var(--cobalt);
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .qa-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .qa-item:first-child { padding-top: 0; }
+    .qa-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .qa-q {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-500);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qa-a {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 10px 13px;
+    }
+
+    .code-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Phase 2: Draft Timeline & Diff */
+    .draft-steps {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .draft-tab {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      padding: 7px 12px;
+      border-radius: var(--r-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-500);
+      text-align: left;
+    }
+    .draft-tab.active {
+      border-color: var(--cobalt);
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+    }
+
+    .diff-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 15px 16px;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: var(--ink);
+    }
+
+    .diff-del {
+      background: var(--red-soft);
+      color: var(--red);
+      text-decoration: line-through;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .diff-add {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .tele-box {
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      background: var(--surface);
+    }
+
+    .tele-k { font-size: 11px; color: var(--ink-400); }
+    .tele-v { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+    /* Pull Quotes */
+    .quote-card {
+      border-left: 2.5px solid var(--cobalt);
+      padding: 10px 0 10px 16px;
+      margin-bottom: 14px;
+    }
+    .quote-card:last-child { margin-bottom: 0; }
+    .quote-body {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .quote-attr { font-size: 11.5px; color: var(--ink-500); }
+
+    /* Sticky Right Rail: Score + Rubric Override */
+    .score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .score-input {
+      width: 112px;
+      height: 50px;
+      font-family: var(--font-sans);
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg);
+      border: 1.5px solid var(--line-strong);
+      border-radius: var(--r-sm);
+      color: var(--ink);
+    }
+    .score-input:focus { outline: none; border-color: var(--cobalt); background: var(--surface); }
+
+    .quick-scores {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .q-score {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-700);
+      font-variant-numeric: tabular-nums;
+    }
+    .q-score.active { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+
+    .override-block {
+      margin: 16px 0;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+    }
+
+    .override-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 12px;
+    }
+
+    .override-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ov-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink-700);
+    }
+    .ov-btn:hover { border-color: var(--cobalt); color: var(--cobalt); }
+
+    .ov-val {
+      min-width: 26px;
+      text-align: center;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .confirm-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--r-sm);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-line);
+      color: var(--emerald);
+      font-size: 12.5px;
+    }
+    .confirm-box.show { display: block; }
+
+    /* =====================================================
+       VIEW 4: PHỤ HUYNH & NHÀ TRƯỜNG · LMS (Phase 2 + 3)
+       ===================================================== */
+    .dual-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .dual-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-500);
+    }
+    .dual-btn.active {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; animation: reveal 0.18s ease-out; }
+
+    .report-grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .growth-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 86px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .growth-row:last-child { border-bottom: none; }
+
+    .growth-track {
+      position: relative;
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+    }
+
+    .growth-base {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+
+    .growth-end {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--cobalt);
+      border-radius: 999px;
+      opacity: 0.88;
+    }
+
+    .lms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .lms-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .lms-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lms-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .privacy-item {
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 15px 16px;
+      background: var(--bg);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(10, 13, 18, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast-dot { width: 7px; height: 7px; border-radius: 50%; background: #34D399; }
+
+    /* Responsive */
+    @media (max-width: 1020px) {
+      .workbench-grid,
+      .builder-grid,
+      .grading-grid,
+      .report-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .sticky-rail { position: static; }
+      .metric-strip { grid-template-columns: repeat(2, 1fr); }
+      .metric-cell:nth-child(2) { border-right: none; }
+      .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--line); }
+      .indicators-3, .lms-grid, .privacy-grid { grid-template-columns: 1fr; }
+      .radar-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .topbar-inner { padding: 0 14px; }
+      .shell { padding: 20px 14px 56px; }
+      .nav-tabs { overflow-x: auto; max-width: 100%; }
+      .teacher-pill { display: none; }
+      .form-2col, .telemetry-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Slim Editorial Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand-logo" id="logoBtn" title="Về Bàn làm việc">
+          <svg width="114" height="26" viewBox="0 0 136 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Trace Edu">
+            <text x="0" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" fill="#0A0D12">Tr</text>
+            <!-- Refined Cobalt 'ac' infinity ligature: clear 'a' stem + open 'c' -->
+            <path d="M35.5 14.2C34.3 12.6 32.6 11.8 30.7 11.8C27.5 11.8 25.2 14.3 25.2 17.5C25.2 20.7 27.5 23.2 30.7 23.2C32.7 23.2 34.4 22.2 35.5 20.6V23M35.5 11.8V20.6C37.2 17.5 39.2 11.8 44.1 11.8C46.5 11.8 48.3 12.9 49.4 14.5M49.4 20.5C48.3 22.1 46.5 23.2 44.1 23.2C40.6 23.2 38.4 20.7 38.4 17.5" stroke="#004E9A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="53" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" fill="#0A0D12">e</text>
+            <text x="71" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="19" font-weight="500" fill="#5A616E">Edu</text>
+          </svg>
+        </a>
+        <span class="role-tag">Giảng viên</span>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Điều hướng không gian giảng viên">
+        <button class="nav-tab active" data-view="workbench" role="tab" aria-selected="true">Bàn làm việc</button>
+        <button class="nav-tab" data-view="builder" role="tab" aria-selected="false">Giao bài</button>
+        <button class="nav-tab" data-view="grading" role="tab" aria-selected="false">
+          Chấm điểm <span class="nav-badge" id="navPendingBadge">4</span>
+        </button>
+        <button class="nav-tab" data-view="school" role="tab" aria-selected="false">Phụ huynh & Nhà trường · LMS</button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="btn btn-cobalt btn-sm" id="topCreateBtn">+ Giao bài</button>
+        <div class="teacher-pill">
+          <span class="teacher-avatar">TH</span>
+          <span>Thầy Hùng</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+
+    <!-- =====================================================
+         VIEW 1: BÀN LÀM VIỆC
+         ===================================================== -->
+    <section id="view-workbench" class="view-section active">
+      <div class="editorial-header">
+        <div>
+          <div class="kicker">01 / Không gian giảng dạy · Học kỳ II · 2025–2026</div>
+          <h1 class="greeting-h1">Chào thầy Hùng,<span class="serif-italic">tiến trình tư duy hôm nay</span></h1>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="goSchoolFromWb">Báo cáo Phụ huynh & LMS</button>
+          <button class="btn btn-ink btn-sm" id="wbCreateBtn">+ Tạo bài tập 3 chặng</button>
+        </div>
+      </div>
+
+      <!-- Hairline Metric Strip -->
+      <div class="metric-strip" id="metricStrip"></div>
+
+      <!-- 2-Column Workbench -->
+      <div class="workbench-grid">
+        <aside>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span class="kicker">Bài tập đang theo dõi</span>
+            <span style="font-size:12px; color:var(--ink-400);" id="assignCountText">3 bài tập</span>
+          </div>
+          <div class="assign-list" id="assignList"></div>
+        </aside>
+
+        <div class="right-stack">
+          <!-- Active Assignment Context -->
+          <div class="card context-bar">
+            <div>
+              <div class="kicker" style="color:var(--cobalt);" id="ctxCourse"></div>
+              <h2 id="ctxTitle"></h2>
+              <div class="chip-row" id="ctxChips"></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="kicker">Hạn nộp</div>
+              <div style="font-size:13.5px; font-weight:600; margin-top:3px;" id="ctxDue"></div>
+            </div>
+          </div>
+
+          <!-- 6-Criteria Monochrome Cobalt/Emerald Matrix -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Ma trận năng lực tư duy lớp học (Thang 0 – 4)</h3>
+                <p class="card-sub">6 tiêu chí cốt lõi trên từng sinh viên · Nhấn vào ô bất kỳ để mở bằng chứng chấm điểm</p>
+              </div>
+              <div class="legend-bar">
+                <span>0</span>
+                <span class="legend-swatches">
+                  <span class="legend-swatch mx-1"></span>
+                  <span class="legend-swatch mx-2"></span>
+                  <span class="legend-swatch mx-3"></span>
+                  <span class="legend-swatch mx-4"></span>
+                  <span class="legend-swatch mx-5"></span>
+                </span>
+                <span>4.0</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="matrix-wrap">
+                <table class="matrix-table" id="classMatrix"></table>
+              </div>
+              <div class="matrix-foot">
+                <span id="matrixHoverText">Di chuột vào từng ô để xem mức đạt chi tiết theo thang 0–4.</span>
+                <span>Cobalt đơn sắc → Emerald (≥ 3.5 / 4.0)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Concise Behavior / AI-Transparency Anomaly Indicators (Phase 2) -->
+          <div class="indicators-3" id="wbIndicators"></div>
+
+          <!-- Pending Submissions Table -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Bài nộp chờ chấm</h3>
+                <p class="card-sub">Nhấn vào sinh viên để xem dấu vết 3 chặng, Dòng thời gian bản nháp và chốt điểm</p>
+              </div>
+              <div class="filter-seg">
+                <button class="filter-btn active" data-filter="pending">Chờ chấm</button>
+                <button class="filter-btn" data-filter="all">Tất cả</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Sinh viên</th>
+                    <th>Luồng 3 chặng</th>
+                    <th>Tín hiệu minh bạch AI</th>
+                    <th>Trạng thái</th>
+                    <th style="text-align:right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="submissionsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         VIEW 2: GIAO BÀI (Editorial 3-Stage Builder)
+         ===================================================== -->
+    <section id="view-builder" class="view-section">
+      <div class="editorial-header">
+        <div>
+          <div class="kicker">02 / Thiết kế bài tập · Kiến trúc 3 chặng</div>
+          <h1 class="greeting-h1">Giao bài <span class="serif-italic">Think First → Co-Think → Are you sure?</span></h1>
+        </div>
+        <button class="btn btn-outline btn-sm" id="backFromBuilder">← Quay lại Bàn làm việc</button>
+      </div>
+
+      <div class="builder-grid">
+        <form id="builderForm" class="stack-20" novalidate>
+          <!-- 00: Thông tin & Rubric 6 tiêu chí (0-4) -->
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="stage-badge">00</span>
+                <div>
+                  <h3 class="card-title">Thông tin đề bài & Rubric 6 tiêu chí (Thang 0 – 4)</h3>
+                  <p class="card-sub">Chuẩn đánh giá năng lực tư duy thống nhất từ giảng viên đến báo cáo học kỳ</p>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="field">
+                <label class="field-label" for="fTitle">Tên bài tập</label>
+                <input class="input" id="fTitle" type="text" value="Phân tích giới hạn của AI trong chẩn đoán y khoa ban đầu" required />
+              </div>
+              <div class="form-2col field">
+                <div>
+                  <label class="field-label" for="fCourse">Môn học</label>
+                  <select class="select" id="fCourse">
+                    <option value="KTCT-204 · Kinh tế Chính trị">KTCT-204 · Kinh tế Chính trị</option>
+                    <option value="TTXH-301 · Truyền thông & Xã hội">TTXH-301 · Truyền thông & Xã hội</option>
+                    <option value="KHMT-410 · Đạo đức Công nghệ" selected>KHMT-410 · Đạo đức Công nghệ</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="fDue">Hạn nộp</label>
+                  <input class="input" id="fDue" type="text" value="23:59 · 10/12/2026" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="fPrompt">Yêu cầu đề bài</label>
+                <textarea class="textarea" id="fPrompt">Chọn một hệ thống AI hỗ trợ sàng lọc lâm sàng, chỉ ra ít nhất 2 rủi ro thiên lệch dữ liệu và đề xuất cơ chế kiểm soát quyết định cuối cùng của bác sĩ.</textarea>
+              </div>
+              <div class="field">
+                <label class="field-label">Bảng Rubric 6 tiêu chí — Thang điểm 0 đến 4</label>
+                <div class="table-wrap">
+                  <table class="rubric-table">
+                    <thead>
+                      <tr>
+                        <th>Tiêu chí</th>
+                        <th>Mức 1 · Sơ khởi</th>
+                        <th>Mức 2 · Phát triển</th>
+                        <th>Mức 3 · Thành thạo</th>
+                        <th>Mức 4 · Xuất sắc</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="rubric-crit-cell">Phản biện</td>
+                        <td>Chấp nhận ý kiến sẵn có</td>
+                        <td>Đặt câu hỏi bề mặt</td>
+                        <td>Chỉ ra lỗ hổng lập luận rõ</td>
+                        <td>Đối chất đa chiều, có căn cứ vững</td>
+                      </tr>
+                      <tr>
+                        <td class="rubric-crit-cell">Đào sâu</td>
+                        <td>Trả lời chung chung</td>
+                        <td>Mở rộng 1 khía cạnh</td>
+                        <td>Phân tích nguyên nhân gốc</td>
+                        <td>Kết nối hệ thống & hệ quả dài hạn</td>
+                      </tr>
+                      <tr>
+                        <td class="rubric-crit-cell">Kiểm chứng</td>
+                        <td>Không dẫn nguồn</td>
+                        <td>Nguồn thiếu kiểm tra</td>
+                        <td>Đối chiếu nguồn đáng tin</td>
+                        <td>Phát hiện giới hạn của dữ liệu</td>
+                      </tr>
+                      <tr>
+                        <td class="rubric-crit-cell">Nội hóa</td>
+                        <td>Lặp lại câu chữ AI</td>
+                        <td>Diễn đạt lại một phần</td>
+                        <td>Tự cấu trúc bằng ngôn ngữ riêng</td>
+                        <td>Chuyển hóa thành lập luận độc lập</td>
+                      </tr>
+                      <tr>
+                        <td class="rubric-crit-cell">Chủ động</td>
+                        <td>Phụ thuộc gợi ý</td>
+                        <td>Có phác thảo sơ bộ</td>
+                        <td>Hoàn tất Think First đầy đủ</td>
+                        <td>Dẫn dắt hướng hỏi AI có mục đích</td>
+                      </tr>
+                      <tr>
+                        <td class="rubric-crit-cell">Minh bạch AI</td>
+                        <td>Sao chép không đối chiếu</td>
+                        <td>Khai báo chưa đầy đủ</td>
+                        <td>Lịch sử chỉnh sửa rõ ràng</td>
+                        <td>Phân định rạch ròi ý cá nhân & AI</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 01: Think First -->
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="stage-badge">01</span>
+                <div>
+                  <h3 class="card-title">Think First</h3>
+                  <p class="card-sub">Sinh viên trình bày giả thuyết và luận điểm gốc trước khi trò chuyện với AI</p>
+                </div>
+              </div>
+              <div class="seg-radio" id="tfModeSeg" role="radiogroup" aria-label="Chế độ Think First">
+                <button type="button" class="seg-radio-btn" data-tf="none">Không</button>
+                <button type="button" class="seg-radio-btn" data-tf="nudge">Nhắc nhẹ</button>
+                <button type="button" class="seg-radio-btn active" data-tf="required">Bắt buộc</button>
+              </div>
+            </div>
+            <div class="card-body" id="tfBody">
+              <div class="field">
+                <label class="field-label" for="fTfPrompt">Câu hỏi định hướng Think First</label>
+                <textarea class="textarea" id="fTfPrompt" style="min-height:66px;">Theo bạn, khâu nào trong quy trình chẩn đoán y khoa không nên giao hoàn toàn cho AI, và vì sao? Nêu lập luận ban đầu trong 3–5 câu.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 02: Co-Think -->
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="stage-badge">02</span>
+                <div>
+                  <h3 class="card-title">Co-Think</h3>
+                  <p class="card-sub">Che mờ 30% / 70% phản hồi AI, câu hỏi mở khóa của giảng viên và bảo vệ tính tự chủ</p>
+                </div>
+              </div>
+              <span class="pill pill-cobalt" id="ctBadge">Che mờ 30% / 70%</span>
+            </div>
+            <div class="card-body">
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">Bật che mờ phản hồi AI 30% / 70%</div>
+                  <div class="toggle-desc">AI chỉ mở 30% gợi mở đầu; 70% phần phân tích sâu mở khóa khi sinh viên trả lời câu hỏi của giảng viên.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="tBlur" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="unlock-panel" id="unlockPanel">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <span class="field-label" style="margin:0;">Câu hỏi mở khóa của giảng viên</span>
+                  <span class="pill" id="unlockCountPill">2 câu hỏi</span>
+                </div>
+                <div class="unlock-list" id="unlockList"></div>
+                <div class="add-q-row">
+                  <input class="input" id="newUnlockInput" type="text" placeholder="Nhập câu hỏi mở khóa tùy chỉnh..." />
+                  <button type="button" class="btn btn-outline" id="addUnlockBtn" style="border-radius:var(--r-sm);">+ Thêm câu hỏi</button>
+                </div>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">Nhận xét thời gian thực</div>
+                  <div class="toggle-desc">Hiển thị gợi ý định hướng tư duy ngắn ngay dưới phản hồi AI trong suốt phiên Co-Think.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="tRealtime" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">Khóa copy/paste</div>
+                  <div class="toggle-desc">Ngăn sao chép và dán trực tiếp từ khung AI vào trình soạn thảo bài nộp.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="tCopyLock" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 03: Are you sure? -->
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="stage-badge">03</span>
+                <div>
+                  <h3 class="card-title">Are you sure?</h3>
+                  <p class="card-sub">Phản biện lỗ hổng logic, thiếu dẫn chứng và giả định ngầm trước khi nộp bài</p>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="tAys" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="card-body" id="aysBody">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+                <div>
+                  <div class="field-label" style="margin-bottom:2px;">Số câu phản biện</div>
+                  <div class="field-hint" style="margin-top:0;">Mặc định 3 câu đối chất trước khi sinh viên bấm nộp bài cuối cùng.</div>
+                </div>
+                <div class="count-group" id="aysCountGroup">
+                  <button type="button" class="count-btn" data-n="1">1</button>
+                  <button type="button" class="count-btn" data-n="2">2</button>
+                  <button type="button" class="count-btn active" data-n="3">3</button>
+                  <button type="button" class="count-btn" data-n="4">4</button>
+                  <button type="button" class="count-btn" data-n="5">5</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <button type="button" class="btn btn-ghost" id="cancelBuilder">Hủy thay đổi</button>
+            <button type="submit" class="btn btn-cobalt btn-lg">Xuất bản bài tập 3 chặng</button>
+          </div>
+        </form>
+
+        <!-- Live Student-Flow Preview Rail -->
+        <aside class="sticky-rail">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Xem trước luồng sinh viên</h3>
+                <p class="card-sub">Đồng bộ trực tiếp theo cấu hình</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="preview-timeline" id="builderPreview"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         VIEW 3: CHẤM ĐIỂM (Split 2-Column + Draft Timeline)
+         ===================================================== -->
+    <section id="view-grading" class="view-section">
+      <div class="grading-bar">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="backFromGrading">← Bàn làm việc</button>
+          <div class="student-strip" id="studentSwitcher"></div>
+        </div>
+        <div style="font-size:12.5px; color:var(--ink-500);" id="gradingCtxLabel"></div>
+      </div>
+
+      <div class="grading-grid">
+        <!-- Left Column: Evidence Stream -->
+        <div class="stack-20">
+          <!-- 6-Criteria (0-4) SVG Radar & Breakdown -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title" id="gStudentName"></h3>
+                <p class="card-sub" id="gStudentMeta"></p>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;" id="gHeaderPills"></div>
+            </div>
+            <div class="card-body">
+              <div class="radar-split">
+                <div style="display:flex; justify-content:center;" id="radarWrap"></div>
+                <div class="crit-bars" id="critBarsWrap"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 1: Think First -->
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <span class="stage-badge">01</span>
+                <h3 class="card-title">Think First — Luận điểm ban đầu</h3>
+              </div>
+              <span class="pill" id="gTfMeta"></span>
+            </div>
+            <div class="card-body">
+              <div class="thesis-quote" id="gTfThesis"></div>
+            </div>
+          </div>
+
+          <!-- Stage 2: Co-Think -->
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <span class="stage-badge">02</span>
+                <h3 class="card-title">Co-Think — Câu hỏi mở khóa 30% / 70%</h3>
+              </div>
+              <span class="pill pill-emerald" id="gCopyPill">Khóa copy/paste: Tuân thủ</span>
+            </div>
+            <div class="card-body" id="gCoThinkBody"></div>
+          </div>
+
+          <!-- Stage 3: Are you sure? -->
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <span class="stage-badge">03</span>
+                <h3 class="card-title">Are you sure? — 3 câu hỏi phản biện</h3>
+              </div>
+              <span class="pill pill-cobalt" id="gAysBadge"></span>
+            </div>
+            <div class="card-body" id="gAysBody"></div>
+          </div>
+
+          <!-- Phase 2: Dòng thời gian bản nháp (Draft 1 -> Bản cuối diff) -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Dòng thời gian bản nháp</h3>
+                <p class="card-sub">So sánh biến chuyển lập luận từ Bản nháp 1 đến Bản cuối · Đối chiếu tính minh bạch AI</p>
+              </div>
+              <span class="pill pill-cobalt">Giai đoạn 2 · Diff tiến trình</span>
+            </div>
+            <div class="card-body">
+              <div class="draft-steps" id="draftTabs"></div>
+              <div class="diff-box" id="draftDiffContent"></div>
+              <div class="telemetry-strip" id="draftTelemetry"></div>
+            </div>
+          </div>
+
+          <!-- Real Quoted Highlights -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Trích dẫn nguyên văn từ bài làm</h3>
+                <p class="card-sub">Các đoạn then chốt gắn trực tiếp với dấu vết tư duy</p>
+              </div>
+            </div>
+            <div class="card-body" id="gQuotesWrap"></div>
+          </div>
+        </div>
+
+        <!-- Right Sticky Rail: 0-10 Score + Rubric Override + Chốt điểm -->
+        <aside class="sticky-rail">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Phiếu chấm điểm</h3>
+                <p class="card-sub">Giảng viên giữ toàn quyền quyết định</p>
+              </div>
+              <span class="pill pill-amber" id="railStatus">Chờ chấm</span>
+            </div>
+            <div class="card-body">
+              <label class="field-label" for="scoreInput">Điểm tổng kết (thang 0 – 10)</label>
+              <div class="score-row">
+                <input class="score-input" id="scoreInput" type="number" min="0" max="10" step="0.25" placeholder="8.5" />
+                <span style="font-size:15px; font-weight:600; color:var(--ink-400);">/ 10</span>
+              </div>
+
+              <div class="quick-scores" id="quickScores">
+                <button type="button" class="q-score" data-s="6.5">6.5</button>
+                <button type="button" class="q-score" data-s="7.5">7.5</button>
+                <button type="button" class="q-score" data-s="8.0">8.0</button>
+                <button type="button" class="q-score" data-s="8.5">8.5</button>
+                <button type="button" class="q-score" data-s="9.0">9.0</button>
+                <button type="button" class="q-score" data-s="9.5">9.5</button>
+              </div>
+
+              <!-- Rubric 0-4 Override -->
+              <div class="override-block">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                  <span style="font-size:11.5px; font-weight:700; color:var(--ink);">Điều chỉnh Rubric 0–4</span>
+                  <span style="font-size:11px; color:var(--cobalt); font-weight:600;" id="overrideStatusText">Gợi ý hệ thống</span>
+                </div>
+                <div id="rubricOverrideList"></div>
+              </div>
+
+              <label class="field-label" for="feedbackInput">Nhận xét giảng viên</label>
+              <textarea class="textarea" id="feedbackInput" style="min-height:96px; margin-bottom:10px;" placeholder="Ghi nhận lập luận phản biện, mức độ nội hóa và định hướng cải thiện..."></textarea>
+
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+                <button type="button" class="pill" style="cursor:pointer;" data-fb="Luận điểm Think First rõ ràng trước khi tương tác AI.">+ Think First tốt</button>
+                <button type="button" class="pill" style="cursor:pointer;" data-fb="Xử lý sắc bén vòng phản biện Are you sure?.">+ Phản biện vững</button>
+              </div>
+
+              <button type="button" class="btn btn-cobalt btn-lg" id="finalizeBtn" style="width:100%;">Chốt điểm</button>
+
+              <div class="confirm-box" id="confirmBox">
+                <strong id="confirmTitle" style="display:block; margin-bottom:3px;"></strong>
+                <div id="confirmDesc"></div>
+                <button type="button" class="btn btn-outline btn-sm" id="nextStudentBtn" style="margin-top:10px; width:100%;">Chấm sinh viên tiếp theo →</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         VIEW 4: PHỤ HUYNH & NHÀ TRƯỜNG · LMS (Phase 2 + 3)
+         ===================================================== -->
+    <section id="view-school" class="view-section">
+      <div class="editorial-header">
+        <div>
+          <div class="kicker">04 / Giai đoạn 2 & 3 · Hệ sinh thái đào tạo</div>
+          <h1 class="greeting-h1">Phụ huynh, Nhà trường <span class="serif-italic">& tích hợp LMS</span></h1>
+        </div>
+        <div class="dual-toggle" role="tablist">
+          <button type="button" class="dual-btn active" data-sub="report">Báo cáo học kỳ</button>
+          <button type="button" class="dual-btn" data-sub="lms">Tích hợp LMS & Quyền riêng tư</button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: Báo cáo tiến bộ học kỳ cho Phụ huynh & Nhà trường -->
+      <div id="sub-report" class="sub-panel active">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; flex-wrap:wrap;">
+          <div class="student-strip" id="reportScopeStrip">
+            <button type="button" class="st-tab active" data-scope="un">Nguyễn Uyển Nhi · Cá nhân</button>
+            <button type="button" class="st-tab" data-scope="gb">Lê Gia Bảo · Cần lưu ý</button>
+            <button type="button" class="st-tab" data-scope="cohort">Toàn khối KTCT-204 (128 SV)</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="exportReportBtn">Xuất bản đọc cho Phụ huynh</button>
+        </div>
+
+        <div class="report-grid-2">
+          <!-- 6-Criteria Growth -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Tiến bộ 6 năng lực tư duy trong học kỳ (Thang 0 – 4)</h3>
+                <p class="card-sub" id="growthSubText">So sánh Đầu kỳ (Tuần 1) → Cuối kỳ (Tuần 12) · Bao gồm đóng góp từ Perspective Lab</p>
+              </div>
+              <span class="pill pill-emerald" id="growthSummaryPill">+0.72 điểm TB</span>
+            </div>
+            <div class="card-body" id="growthBarsBody"></div>
+          </div>
+
+          <!-- AI Transparency & Dependency Alerts -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Minh bạch AI & Cảnh báo phụ thuộc</h3>
+                <p class="card-sub">Theo dõi mức độ tự chủ tư duy thay vì cấm đoán</p>
+              </div>
+            </div>
+            <div class="card-body" id="transparencyAlertsBody"></div>
+          </div>
+        </div>
+
+        <div class="report-grid-2">
+          <!-- Benchmark theo cấp học -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Đối chuẩn năng lực theo cấp học</h3>
+                <p class="card-sub">So sánh với chuẩn Đại học năm 2 và trung bình toàn trường (ẩn danh)</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="benchmarkTable"></table>
+            </div>
+          </div>
+
+          <!-- Minh bạch quyết định AI vs Giáo viên -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Minh bạch quyết định: AI đề xuất vs Giáo viên chốt</h3>
+                <p class="card-sub">Nhật ký giải trình công khai cho Nhà trường & Phụ huynh</p>
+              </div>
+            </div>
+            <div class="card-body" id="aiVsTeacherBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: Tích hợp LMS & Quyền riêng tư -->
+      <div id="sub-lms" class="sub-panel">
+        <div class="lms-grid" id="lmsCardsGrid"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Quyền riêng tư & Quản trị dữ liệu học sinh</h3>
+              <p class="card-sub">Thiết lập nguyên tắc bảo vệ bản nháp tư duy và phạm vi đồng bộ ra hệ thống LMS ngoài</p>
+            </div>
+            <span class="pill pill-emerald">Tuân thủ Nghị định 13 & FERPA</span>
+          </div>
+          <div class="card-body">
+            <div class="privacy-grid">
+              <div class="privacy-item">
+                <div>
+                  <div class="toggle-title">Không huấn luyện mô hình AI bên ngoài</div>
+                  <div class="toggle-desc">Bài luận, dấu vết Think First và câu trả lời Co-Think của sinh viên tuyệt đối không dùng để huấn luyện LLM.</div>
+                </div>
+                <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+              </div>
+              <div class="privacy-item">
+                <div>
+                  <div class="toggle-title">Chỉ đồng bộ điểm tổng kết sang LMS</div>
+                  <div class="toggle-desc">Google Classroom / Canvas / Moodle chỉ nhận điểm 0–10 và nhận xét chốt; bản nháp thô ở lại trong TraceEdu.</div>
+                </div>
+                <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+              </div>
+              <div class="privacy-item">
+                <div>
+                  <div class="toggle-title">Ẩn danh hóa khi đối chuẩn cấp học</div>
+                  <div class="toggle-desc">Dữ liệu thống kê cấp khoa/trường loại bỏ toàn bộ mã số sinh viên và thông tin định danh cá nhân.</div>
+                </div>
+                <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+              </div>
+              <div class="privacy-item">
+                <div>
+                  <div class="toggle-title">Quyền sở hữu hồ sơ tư duy thuộc sinh viên</div>
+                  <div class="toggle-desc">Sinh viên có quyền xem toàn bộ nhật ký dấu vết và chia sẻ liên kết chỉ đọc khi ứng tuyển hoặc chuyển cấp.</div>
+                </div>
+                <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    /* =====================================================
+       6-CRITERIA RUBRIC (0 - 4 SCALE) & DATA STORE
+       ===================================================== */
+    const CRITERIA = [
+      { key: 'phanBien', label: 'Phản biện' },
+      { key: 'daoSau', label: 'Đào sâu' },
+      { key: 'kiemChung', label: 'Kiểm chứng' },
+      { key: 'noiHoa', label: 'Nội hóa' },
+      { key: 'chuDong', label: 'Chủ động' },
+      { key: 'minhBach', label: 'Minh bạch AI' }
+    ];
+
+    const state = {
+      activeView: 'workbench',
+      activeAssignmentId: 'a1',
+      activeStudentId: 's1',
+      tableFilter: 'pending',
+      activeDraftStep: 2,
+      builderTfMode: 'required',
+      builderAysCount: 3,
+      builderUnlockQuestions: [
+        'Nguồn dữ liệu huấn luyện nào có thể gây sai lệch chẩn đoán ở nhóm bệnh nhân lớn tuổi?',
+        'Nếu mô hình AI đưa ra xác suất 78%, bác sĩ cần kiểm chứng thêm bằng bước lâm sàng nào?'
+      ],
+      schoolSubView: 'report',
+      reportScope: 'un',
+      lmsProviders: [
+        { id: 'gclass', abbr: 'GC', name: 'Google Classroom', status: 'connected', lastSync: 'Hôm nay · 14:20', courses: '3 lớp đang đồng bộ', scope: 'Danh sách lớp · Hạn nộp · Điểm 0–10' },
+        { id: 'canvas', abbr: 'CV', name: 'Canvas LMS', status: 'connected', lastSync: 'Hôm nay · 11:05', courses: '1 lớp thí điểm (KHMT-410)', scope: 'Rubric 0–4 · Gradebook LTI 1.3' },
+        { id: 'moodle', abbr: 'MD', name: 'Moodle', status: 'ready', lastSync: 'Chưa đồng bộ', courses: 'Sẵn sàng kết nối LTI 1.3', scope: 'Đồng bộ khóa học & điểm chốt' }
+      ],
+      assignments: [
+        {
+          id: 'a1',
+          course: 'KTCT-204 · Kinh tế Chính trị',
+          title: 'Phân tích tác động AI tạo sinh đến thị trường lao động',
+          due: '23:59 · 30/11/2026',
+          submitted: 28,
+          total: 32,
+          config: { thinkFirst: 'Bắt buộc', coThinkBlur: true, unlockCount: 2, realtime: true, copyLock: true, ays: true, aysCount: 3 },
+          indicators: [
+            { kicker: 'Hành vi Think First', val: '88%', tone: 'emerald', desc: '25/28 sinh viên tự viết luận điểm gốc trước khi mở Co-Think.' },
+            { kicker: 'Chiều sâu Co-Think', val: '81%', tone: 'cobalt', desc: 'Mở khóa 70% vùng che mờ ngay lượt trả lời câu hỏi giảng viên đầu tiên.' },
+            { kicker: 'Cảnh báo minh bạch AI', val: '1 lưu ý', tone: 'amber', desc: 'Lê Gia Bảo có đoạn chèn đột biến ở Bản nháp 2 — cần xem Dòng thời gian bản nháp.' }
+          ],
+          students: [
+            {
+              id: 's1', name: 'Nguyễn Uyển Nhi', code: 'SV220104', initials: 'UN', submittedAt: '28/11 · 20:14',
+              status: 'pending', score: null, feedback: '', overridden: false,
+              labBoost: '+0.4 Phản biện từ Perspective Lab',
+              transparency: { label: 'Minh bạch cao', tone: 'emerald' },
+              scores: { phanBien: 3.8, daoSau: 3.6, kiemChung: 3.4, noiHoa: 3.7, chuDong: 3.8, minhBach: 3.9 },
+              thinkFirst: {
+                meta: '11 phút · 124 từ · Trước khi mở AI',
+                thesis: 'AI tạo sinh không xóa sổ hoàn toàn nhóm việc làm tri thức, nhưng sẽ làm rỗng tầng việc làm sơ cấp trong ngành nội dung và lập trình. Rủi ro lớn hơn nằm ở việc sinh viên mới ra trường mất bậc thang tích lũy kinh nghiệm thực chiến.'
+              },
+              coThink: {
+                copyOk: true,
+                qa: [
+                  { q: 'Nhóm ngành nào tại Việt Nam chịu tác động phân cực mạnh nhất trong 3 năm tới?', a: 'Dịch thuật thương mại, chăm sóc khách hàng tuyến 1 và viết nội dung chuẩn hóa chịu tác động sớm nhất vì đầu ra lặp lại cao.' },
+                  { q: 'Phân biệt "thay thế tác vụ" và "thay thế nghề nghiệp"?', a: 'Thay thế tác vụ cắt bỏ khâu soạn thô; thay thế nghề chỉ xảy ra khi không còn cần con người chịu trách nhiệm cuối cùng.' }
+                ],
+                realtime: 'Sinh viên chủ động bổ sung báo cáo ILO 2025 để đối chiếu khoảng cách kỹ năng.'
+              },
+              areYouSure: [
+                { focus: 'Lỗ hổng lập luận', q: 'Nếu doanh nghiệp giảm tuyển nhân sự sơ cấp, nguồn nhân sự cấp trung sau 5 năm lấy từ đâu?', a: 'Tôi giữ nhận định về nguy cơ rỗng tầng sơ cấp và bổ sung cơ chế chuyển vai trò thực tập sinh sang kiểm định đầu ra AI.', tag: 'held_with_reason' },
+                { focus: 'Thiếu dẫn chứng', q: 'Nhận định về thị trường Việt Nam mới mang tính định tính; có số liệu đối chiếu nào không?', a: 'Tôi cập nhật đoạn 3 với khảo sát TopDev 2025 (62% nhóm lập trình dưới 2 năm gặp cạnh tranh cao hơn).', tag: 'revised' },
+                { focus: 'Giả định ngầm', q: 'Chi phí triển khai AI tại doanh nghiệp vừa và nhỏ có luôn rẻ hơn tuyển mới khi tính bảo mật dữ liệu?', a: 'Tôi bảo vệ luận điểm với khối dịch vụ số nhưng ghi rõ ngoại lệ ở mảng tài chính – y tế do chi phí tuân thủ dữ liệu.', tag: 'held_with_reason' }
+              ],
+              drafts: [
+                { label: 'Bản nháp 1 · Think First', time: '19:42', html: 'AI tạo sinh sẽ khiến nhiều công việc sơ cấp biến mất nhanh chóng. Sinh viên mới ra trường khó tìm được việc đầu tiên vì doanh nghiệp dùng AI thay thế.' },
+                { label: 'Bản nháp 2 · Sau Co-Think', time: '20:01', html: 'AI tạo sinh <span class="diff-del">sẽ khiến nhiều công việc sơ cấp biến mất nhanh chóng</span> <span class="diff-add">không xóa sổ toàn bộ nghề tri thức mà làm rỗng tầng tác vụ sơ cấp</span>. Khi khâu soạn thảo thô được tự động hóa, bậc thang tích lũy kinh nghiệm của sinh viên mới ra trường bị gián đoạn.' },
+                { label: 'Bản cuối · Sau Are you sure?', time: '20:14', html: 'AI tạo sinh làm rỗng tầng tác vụ sơ cấp nhưng <span class="diff-add">theo khảo sát TopDev 2025 (62% vị trí dưới 2 năm kinh nghiệm), doanh nghiệp buộc phải thiết kế lại vai trò thực tập sinh thành người kiểm định đầu ra AI</span>. <span class="diff-add">Ngoại lệ đáng kể nằm ở nhóm tài chính – y tế nơi chi phí bảo mật dữ liệu cao.</span>' }
+              ],
+              telemetry: [
+                { k: 'Thời gian gõ trực tiếp', v: '32 phút · 100% tự soạn' },
+                { k: 'Lượt chỉnh sửa có chủ đích', v: '14 lượt sửa lập luận' },
+                { k: 'Tỷ lệ minh bạch AI', v: '98% · Không bất thường' }
+              ],
+              quotes: [
+                { text: '“Điểm nghẽn đáng lo nhất không phải tỷ lệ thất nghiệp tức thời, mà là sự đứt gãy của bậc thang học nghề trong các ngành tri thức.”', attr: 'Giữ vững từ Think First đến Bản cuối' },
+                { text: '“Theo khảo sát 2025, 62% vị trí dưới 2 năm kinh nghiệm phải chứng minh năng lực kiểm định đầu ra AI thay vì chỉ thực thi tác vụ đơn lẻ.”', attr: 'Bổ sung sau câu phản biện #2 trong Are you sure? (revised)' }
+              ]
+            },
+            {
+              id: 's2', name: 'Trần Minh Khôi', code: 'SV220118', initials: 'MK', submittedAt: '28/11 · 21:02',
+              status: 'pending', score: null, feedback: '', overridden: false,
+              labBoost: null,
+              transparency: { label: 'Minh bạch tốt', tone: 'emerald' },
+              scores: { phanBien: 3.2, daoSau: 3.4, kiemChung: 3.1, noiHoa: 3.3, chuDong: 3.4, minhBach: 3.6 },
+              thinkFirst: {
+                meta: '8 phút · 96 từ · Trước khi mở AI',
+                thesis: 'Tác động của AI tạo sinh phụ thuộc mạnh vào khả năng tái đào tạo của doanh nghiệp. Ở nơi quy trình rõ ràng, AI giúp tăng năng suất 30–40% mà không cần cắt giảm nhân sự ngay.'
+              },
+              coThink: {
+                copyOk: true,
+                qa: [
+                  { q: 'Nhóm ngành nào tại Việt Nam chịu tác động phân cực mạnh nhất trong 3 năm tới?', a: 'Thiết kế đồ họa thương mại và vận hành nội dung thương mại điện tử chịu áp lực giá trực tiếp.' },
+                  { q: 'Phân biệt "thay thế tác vụ" và "thay thế nghề nghiệp"?', a: 'AI làm nhanh bản nháp nhưng người làm nghề vẫn phải làm việc với khách hàng và chốt phương án.' }
+                ],
+                realtime: 'Đã nhắc sinh viên tách bạch tăng năng suất ngắn hạn với tổng cầu thị trường.'
+              },
+              areYouSure: [
+                { focus: 'Lỗ hổng lập luận', q: 'Tăng năng suất 30–40% có giữ nguyên quy mô nhân sự nếu tổng cầu không tăng?', a: 'Tôi sửa lại kết luận: khi tổng cầu đi ngang, doanh nghiệp thường đóng băng tuyển mới thay vì giữ nguyên tốc độ tuyển.', tag: 'revised' },
+                { focus: 'Thiếu dẫn chứng', q: 'Con số tăng năng suất 30–40% lấy từ nghiên cứu nào?', a: 'Thay bằng dẫn chứng thực nghiệm của Brynjolfsson về hỗ trợ khách hàng (tăng 14% trung bình, 34% ở nhân sự mới).', tag: 'revised' },
+                { focus: 'Giả định ngầm', q: 'Lao động lớn tuổi có tiếp cận đào tạo lại nhanh như nhóm trẻ?', a: 'Tôi giữ ý về đào tạo vì nhân sự giàu kinh nghiệm nghiệp vụ có lợi thế thẩm định lỗi AI khi được chuẩn hóa quy trình.', tag: 'held_with_reason' }
+              ],
+              drafts: [
+                { label: 'Bản nháp 1 · Think First', time: '20:30', html: 'AI giúp tăng năng suất 30–40% nên doanh nghiệp không cần sa thải người lao động.' },
+                { label: 'Bản nháp 2 · Sau Co-Think', time: '20:48', html: 'Theo nghiên cứu về năng suất văn phòng, AI hỗ trợ <span class="diff-add">rút ngắn thời gian tạo bản nháp nhưng con người vẫn kiểm soát phương án cuối</span>.' },
+                { label: 'Bản cuối · Sau Are you sure?', time: '21:02', html: '<span class="diff-del">AI giúp tăng năng suất 30–40% nên giữ nguyên nhân sự.</span> <span class="diff-add">Theo thực nghiệm của Brynjolfsson (tăng 14% trung bình), nếu tổng cầu không mở rộng tương ứng, doanh nghiệp sẽ đóng băng tuyển mới thay vì mở rộng biên chế.</span>' }
+              ],
+              telemetry: [
+                { k: 'Thời gian gõ trực tiếp', v: '26 phút · 100% tự soạn' },
+                { k: 'Lượt chỉnh sửa có chủ đích', v: '9 lượt sửa lập luận' },
+                { k: 'Tỷ lệ minh bạch AI', v: '95% · Không bất thường' }
+              ],
+              quotes: [
+                { text: '“Khi tổng cầu không mở rộng tương ứng với mức tăng năng suất, doanh nghiệp thường chọn đóng băng tuyển dụng mới thay vì sa thải ồ ạt.”', attr: 'Điều chỉnh sau câu phản biện #1 trong Are you sure?' }
+              ]
+            },
+            {
+              id: 's3', name: 'Lê Gia Bảo', code: 'SV220142', initials: 'GB', submittedAt: '28/11 · 22:35',
+              status: 'pending', score: null, feedback: '', overridden: false,
+              labBoost: null,
+              transparency: { label: 'Cảnh báo nhịp gõ · Bản nháp 2', tone: 'amber' },
+              scores: { phanBien: 2.6, daoSau: 2.8, kiemChung: 2.5, noiHoa: 2.7, chuDong: 2.8, minhBach: 2.1 },
+              thinkFirst: {
+                meta: '6 phút · 78 từ · Trước khi mở AI',
+                thesis: 'AI tạo sinh làm giảm mạnh nhu cầu lao động văn phòng phổ thông. Sinh viên cần học kỹ năng viết prompt để không bị đào thải.'
+              },
+              coThink: {
+                copyOk: false,
+                qa: [
+                  { q: 'Nhóm ngành nào tại Việt Nam chịu tác động phân cực mạnh nhất trong 3 năm tới?', a: 'Nhóm nhập liệu và tổng hợp báo cáo định kỳ.' },
+                  { q: 'Phân biệt "thay thế tác vụ" và "thay thế nghề nghiệp"?', a: 'Thay thế tác vụ là làm giúp một phần việc; thay thế nghề là bỏ cả vị trí.' }
+                ],
+                realtime: 'Hệ thống phát hiện 2 lần thử dán văn bản bị chặn và một đoạn 95 từ xuất hiện đột ngột ở Bản nháp 2.'
+              },
+              areYouSure: [
+                { focus: 'Lỗ hổng lập luận', q: 'Nếu giao diện AI tự tối ưu prompt, liệu học prompt có đủ làm lợi thế cạnh tranh?', a: 'Tôi sửa lại giải pháp, chuyển sang kỹ năng kiểm chứng nguồn và kiến thức chuyên ngành.', tag: 'revised' },
+                { focus: 'Thiếu dẫn chứng', q: 'Bài viết chưa tách bạch khu vực công và khu vực tư nhân.', a: 'Tôi giới hạn phạm vi ở doanh nghiệp tư nhân ngay đầu bài.', tag: 'held_with_reason' },
+                { focus: 'Giả định ngầm', q: 'Mọi lao động văn phòng phổ thông đều chuyển được sang quản lý dự án?', a: 'Tôi chỉnh thành vai trò phối hợp vận hành và chăm sóc khách hàng chuyên sâu.', tag: 'revised' }
+              ],
+              drafts: [
+                { label: 'Bản nháp 1 · Think First', time: '22:10', html: 'AI làm giảm việc làm văn phòng. Sinh viên cần học kỹ năng viết prompt.' },
+                { label: 'Bản nháp 2 · Sau Co-Think', time: '22:21', html: 'AI làm giảm việc làm văn phòng. <span class="diff-add">[Đoạn 95 từ gõ lại liên tục trong 42 giây sau khi mở khóa Co-Think — trùng cấu trúc ý 74% với khung gợi ý AI]</span>.' },
+                { label: 'Bản cuối · Sau Are you sure?', time: '22:35', html: '<span class="diff-del">Sinh viên cần học kỹ năng viết prompt.</span> <span class="diff-add">Kỹ năng viết câu lệnh chỉ là bước đầu; năng lực thẩm định tính đúng đắn trong bối cảnh chuyên môn mới là rào cản khó thay thế.</span>' }
+              ],
+              telemetry: [
+                { k: 'Thời gian gõ trực tiếp', v: '17 phút · 2 lần thử paste bị chặn' },
+                { k: 'Lượt chỉnh sửa có chủ đích', v: '5 lượt sửa lập luận' },
+                { k: 'Tỷ lệ minh bạch AI', v: '68% · Cần giảng viên xem xét' }
+              ],
+              quotes: [
+                { text: '“Kỹ năng đặt câu lệnh chỉ là bước đầu; năng lực thẩm định tính đúng đắn trong bối cảnh chuyên môn mới là rào cản khó thay thế.”', attr: 'Tự diễn đạt lại ở Bản cuối sau Are you sure?' }
+              ]
+            },
+            {
+              id: 's4', name: 'Phạm Thanh Trúc', code: 'SV220155', initials: 'TT', submittedAt: '29/11 · 08:12',
+              status: 'pending', score: null, feedback: '', overridden: false,
+              labBoost: '+0.3 Đào sâu từ Perspective Lab',
+              transparency: { label: 'Minh bạch cao', tone: 'emerald' },
+              scores: { phanBien: 3.7, daoSau: 3.8, kiemChung: 3.6, noiHoa: 3.6, chuDong: 3.9, minhBach: 3.8 },
+              thinkFirst: {
+                meta: '13 phút · 142 từ · Trước khi mở AI',
+                thesis: 'Cần nhìn tác động AI theo mô hình phân cực kỹ năng: nhóm mang trách nhiệm giải trình pháp lý tăng giá trị, còn nhóm xử lý văn bản trung gian bị nén biên lợi nhuận.'
+              },
+              coThink: {
+                copyOk: true,
+                qa: [
+                  { q: 'Nhóm ngành nào tại Việt Nam chịu tác động phân cực mạnh nhất trong 3 năm tới?', a: 'Pháp lý – kiểm toán: tra cứu hợp đồng mẫu bị tự động hóa, còn tư vấn rủi ro và đàm phán tăng giá trị.' },
+                  { q: 'Phân biệt "thay thế tác vụ" và "thay thế nghề nghiệp"?', a: 'Ranh giới nằm ở trách nhiệm giải trình: khi pháp luật đòi hỏi cá nhân ký tên chịu trách nhiệm, AI chỉ thay tác vụ.' }
+                ],
+                realtime: 'Khái niệm trách nhiệm giải trình sắc nét, lập luận mạch lạc.'
+              },
+              areYouSure: [
+                { focus: 'Lỗ hổng lập luận', q: 'Nếu một luật sư làm việc bằng 3 người nhờ AI, tổng số vị trí vẫn giảm?', a: 'Tôi giữ quan điểm phân cực và viện dẫn hiệu ứng Jevons khi chi phí tư vấn giảm giúp doanh nghiệp nhỏ tiếp cận nhiều hơn.', tag: 'held_with_reason' },
+                { focus: 'Thiếu dẫn chứng', q: 'Hiệu ứng Jevons có minh chứng lịch sử nào?', a: 'Dẫn trường hợp bảng tính Excel: ghi sổ thủ công giảm nhưng chuyên viên phân tích tài chính tăng mạnh sau thập niên 1980.', tag: 'held_with_reason' },
+                { focus: 'Giả định ngầm', q: 'Luật AI mới có làm thay đổi trách nhiệm giải trình?', a: 'Trách nhiệm nghề nghiệp với khách hàng cuối vẫn đòi hỏi chủ thể con người ký duyệt.', tag: 'held_with_reason' }
+              ],
+              drafts: [
+                { label: 'Bản nháp 1 · Think First', time: '07:35', html: 'AI tạo ra sự phân cực kỹ năng dựa trên trách nhiệm giải trình của từng vai trò.' },
+                { label: 'Bản nháp 2 · Sau Co-Think', time: '07:54', html: 'Ranh giới giữa thay thế tác vụ và thay thế nghề nằm ở trách nhiệm giải trình. <span class="diff-add">Trong pháp lý – kiểm toán, khâu tra cứu bị tự động hóa trong khi khâu thẩm định rủi ro tăng giá trị.</span>' },
+                { label: 'Bản cuối · Sau Are you sure?', time: '08:12', html: 'Ranh giới nằm ở trách nhiệm giải trình. <span class="diff-add">Tương tự bảng tính điện tử từng thu hẹp nghề ghi sổ nhưng mở rộng gấp nhiều lần ngành phân tích tài chính, AI có thể tạo hiệu ứng Jevons ở nhóm dịch vụ tư vấn.</span>' }
+              ],
+              telemetry: [
+                { k: 'Thời gian gõ trực tiếp', v: '37 phút · 100% tự soạn' },
+                { k: 'Lượt chỉnh sửa có chủ đích', v: '16 lượt sửa lập luận' },
+                { k: 'Tỷ lệ minh bạch AI', v: '99% · Không bất thường' }
+              ],
+              quotes: [
+                { text: '“Ranh giới giữa thay thế tác vụ và thay thế nghề nghiệp nằm ở điểm dừng của trách nhiệm giải trình.”', attr: 'Xuất phát từ Co-Think và bảo vệ vững ở Are you sure?' }
+              ]
+            },
+            {
+              id: 's5', name: 'Đỗ Hoàng Nam', code: 'SV220161', initials: 'HN', submittedAt: '27/11 · 19:40',
+              status: 'graded', score: 8.5, feedback: 'Lập luận mạch lạc, có đối chiếu dữ liệu tốt sau vòng Are you sure?.', overridden: true,
+              labBoost: null,
+              transparency: { label: 'Minh bạch cao', tone: 'emerald' },
+              scores: { phanBien: 3.4, daoSau: 3.3, kiemChung: 3.5, noiHoa: 3.2, chuDong: 3.5, minhBach: 3.7 },
+              thinkFirst: {
+                meta: '10 phút · 110 từ · Trước khi mở AI',
+                thesis: 'AI thúc đẩy đội ngũ tinh gọn tại công ty khởi nghiệp nhưng khuếch đại khoảng cách thu nhập giữa người làm chủ quy trình và người thực thi mẫu.'
+              },
+              coThink: {
+                copyOk: true,
+                qa: [
+                  { q: 'Nhóm ngành nào tại Việt Nam chịu tác động phân cực mạnh nhất trong 3 năm tới?', a: 'Marketing nội dung và kiểm thử phần mềm thủ công.' },
+                  { q: 'Phân biệt "thay thế tác vụ" và "thay thế nghề nghiệp"?', a: 'Tác vụ là bước nhỏ trong quy trình; nghề nghiệp là toàn bộ vai trò.' }
+                ],
+                realtime: 'Hoàn tất mở khóa Co-Think gọn gàng.'
+              },
+              areYouSure: [
+                { focus: 'Lỗ hổng lập luận', q: 'Khoảng cách thu nhập là do AI hay cơ cấu thị trường sẵn có?', a: 'AI khuếch đại chênh lệch sẵn có vì người nắm bản chất quy trình tận dụng công cụ hiệu quả hơn.', tag: 'held_with_reason' },
+                { focus: 'Thiếu dẫn chứng', q: 'Cần nguồn cho nhận định kiểm thử thủ công.', a: 'Đã bổ sung báo cáo tuyển dụng IT Việt Nam quý III/2025.', tag: 'revised' },
+                { focus: 'Giả định ngầm', q: 'Đội ngũ tinh gọn có luôn bền vững hơn?', a: 'Giữ ý về tốc độ giai đoạn đầu, bổ sung rủi ro phụ thuộc nhà cung cấp mô hình.', tag: 'held_with_reason' }
+              ],
+              drafts: [
+                { label: 'Bản nháp 1 · Think First', time: '19:10', html: 'AI khuếch đại khoảng cách thu nhập giữa hai nhóm lao động.' },
+                { label: 'Bản nháp 2 · Sau Co-Think', time: '19:26', html: 'AI khuếch đại sự chênh lệch sẵn có <span class="diff-add">giữa người hiểu bản chất quy trình và người chỉ làm theo mẫu</span>.' },
+                { label: 'Bản cuối · Sau Are you sure?', time: '19:40', html: 'AI khuếch đại sự chênh lệch sẵn có, <span class="diff-add">đồng thời đặt ra rủi ro phụ thuộc nhà cung cấp hạ tầng AI với các đội ngũ quá tinh gọn</span>.' }
+              ],
+              telemetry: [
+                { k: 'Thời gian gõ trực tiếp', v: '29 phút · 100% tự soạn' },
+                { k: 'Lượt chỉnh sửa có chủ đích', v: '11 lượt sửa lập luận' },
+                { k: 'Tỷ lệ minh bạch AI', v: '97% · Không bất thường' }
+              ],
+              quotes: [
+                { text: '“AI không tạo ra khoảng cách năng lực từ con số 0 mà khuếch đại sự chênh lệch sẵn có giữa người hiểu bản chất quy trình và người chỉ làm theo mẫu.”', attr: 'Bản cuối sau Are you sure?' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'a2',
+          course: 'TTXH-301 · Truyền thông & Xã hội',
+          title: 'Thiết kế cơ chế chống tin giả trong truyền thông số',
+          due: '23:59 · 26/11/2026',
+          submitted: 30,
+          total: 30,
+          config: { thinkFirst: 'Bắt buộc', coThinkBlur: true, unlockCount: 2, realtime: true, copyLock: true, ays: true, aysCount: 3 },
+          indicators: [
+            { kicker: 'Hành vi Think First', val: '93%', tone: 'emerald', desc: '28/30 sinh viên đề xuất mô hình gốc trước khi hỏi AI.' },
+            { kicker: 'Chiều sâu Co-Think', val: '86%', tone: 'cobalt', desc: 'Tuân thủ 100% khóa copy/paste trong suốt phiên làm bài.' },
+            { kicker: 'Cảnh báo minh bạch AI', val: '0 cảnh báo', tone: 'emerald', desc: 'Tất cả bản nháp đều ghi nhận tiến trình chỉnh sửa tự nhiên.' }
+          ],
+          students: [
+            {
+              id: 's6', name: 'Võ Khánh Linh', code: 'SV210812', initials: 'KL', submittedAt: '26/11 · 17:45',
+              status: 'pending', score: null, feedback: '', overridden: false,
+              labBoost: '+0.3 Phản biện từ Perspective Lab',
+              transparency: { label: 'Minh bạch cao', tone: 'emerald' },
+              scores: { phanBien: 3.7, daoSau: 3.5, kiemChung: 3.8, noiHoa: 3.5, chuDong: 3.6, minhBach: 3.9 },
+              thinkFirst: {
+                meta: '12 phút · 131 từ · Trước khi mở AI',
+                thesis: 'Gỡ bài sau khi tin giả lan truyền luôn chậm một nhịp. Cần kết hợp ma sát chia sẻ với ghi chú ngữ cảnh cộng đồng trước khi bài đăng vượt ngưỡng lan truyền.'
+              },
+              coThink: {
+                copyOk: true,
+                qa: [
+                  { q: 'Vì sao nhãn "tin sai sự thật" đôi khi gây phản tác dụng?', a: 'Hiệu ứng phản kháng niềm tin khiến người đọc có thiên kiến sẵn coi nhãn là kiểm duyệt thiên vị.' },
+                  { q: 'Ai thẩm định nếu dùng ghi chú cộng đồng?', a: 'Cơ chế đồng thuận chéo giữa hai nhóm quan điểm khác nhau thay vì bỏ phiếu số đông.' }
+                ],
+                realtime: 'Cách phân tích thuật toán đồng thuận chéo rất rõ trọng tâm.'
+              },
+              areYouSure: [
+                { focus: 'Lỗ hổng lập luận', q: 'Ma sát chia sẻ có làm chậm cảnh báo thiên tai khẩn cấp?', a: 'Tôi miễn trừ ma sát cho tài khoản cơ quan phòng chống thiên tai và báo chí xác thực.', tag: 'revised' },
+                { focus: 'Thiếu dẫn chứng', q: 'Ghi chú cộng đồng có bằng chứng giảm chia sẻ tin sai?', a: 'Dẫn nghiên cứu 2024 cho thấy bài có ghi chú ngữ cảnh giảm 25–30% lượt chia sẻ lại.', tag: 'held_with_reason' },
+                { focus: 'Giả định ngầm', q: 'Nhóm phối hợp có thể thao túng ghi chú cộng đồng?', a: 'Đồng thuận chéo vô hiệu hóa bỏ phiếu theo phe.', tag: 'held_with_reason' }
+              ],
+              drafts: [
+                { label: 'Bản nháp 1 · Think First', time: '17:05', html: 'Tăng ma sát chia sẻ trên mọi bài đăng để hạn chế tin giả.' },
+                { label: 'Bản nháp 2 · Sau Co-Think', time: '17:28', html: 'Kết hợp ma sát chia sẻ với <span class="diff-add">ghi chú ngữ cảnh theo thuật toán đồng thuận chéo</span>.' },
+                { label: 'Bản cuối · Sau Are you sure?', time: '17:45', html: '<span class="diff-del">Áp dụng ma sát trên mọi bài đăng.</span> <span class="diff-add">Ma sát chia sẻ cần chọn lọc: làm chậm tin chưa kiểm chứng nhưng giữ thông suốt kênh cảnh báo khẩn cấp đã xác thực.</span>' }
+              ],
+              telemetry: [
+                { k: 'Thời gian gõ trực tiếp', v: '35 phút · 100% tự soạn' },
+                { k: 'Lượt chỉnh sửa có chủ đích', v: '13 lượt sửa lập luận' },
+                { k: 'Tỷ lệ minh bạch AI', v: '99% · Không bất thường' }
+              ],
+              quotes: [
+                { text: '“Ma sát chia sẻ cần được thiết kế có chọn lọc: làm chậm tin chưa kiểm chứng nhưng giữ thông suốt kênh cảnh báo khẩn cấp đã xác thực.”', attr: 'Điều chỉnh sau Are you sure?' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'a3',
+          course: 'KHMT-410 · Đạo đức Công nghệ',
+          title: 'Đánh giá đạo đức dữ liệu trong hệ thống chấm điểm tín dụng',
+          due: '23:59 · 03/12/2026',
+          submitted: 19,
+          total: 26,
+          config: { thinkFirst: 'Nhắc nhẹ', coThinkBlur: true, unlockCount: 2, realtime: true, copyLock: true, ays: true, aysCount: 3 },
+          indicators: [
+            { kicker: 'Hành vi Think First', val: '79%', tone: 'cobalt', desc: '15/19 sinh viên tự viết giả thuyết trước khi mở Co-Think.' },
+            { kicker: 'Chiều sâu Co-Think', val: '84%', tone: 'emerald', desc: 'Phân tích rõ biến đại diện (proxy variables) trong tín dụng.' },
+            { kicker: 'Cảnh báo minh bạch AI', val: '0 cảnh báo', tone: 'emerald', desc: 'Lịch sử bản nháp nhất quán trên toàn bộ bài nộp.' }
+          ],
+          students: [
+            {
+              id: 's8', name: 'Bùi Thảo Vy', code: 'SV210903', initials: 'TV', submittedAt: '28/11 · 16:20',
+              status: 'pending', score: null, feedback: '', overridden: false,
+              labBoost: null,
+              transparency: { label: 'Minh bạch cao', tone: 'emerald' },
+              scores: { phanBien: 3.5, daoSau: 3.6, kiemChung: 3.3, noiHoa: 3.4, chuDong: 3.3, minhBach: 3.8 },
+              thinkFirst: {
+                meta: '9 phút · 108 từ · Trước khi mở AI',
+                thesis: 'Loại bỏ thuộc tính nhạy cảm khỏi dữ liệu huấn luyện vẫn không ngăn được định kiến thuật toán khi tồn tại biến đại diện như mã bưu chính.'
+              },
+              coThink: {
+                copyOk: true,
+                qa: [
+                  { q: 'Thế nào là biến đại diện (proxy variable)?', a: 'Biến trung tính bề ngoài nhưng tương quan mạnh với thu nhập hoặc nhóm dân cư dễ tổn thương.' },
+                  { q: 'Người bị từ chối vay cần thông tin giải thích tối thiểu nào?', a: 'Ít nhất 3 yếu tố chính tác động tiêu cực và hướng cải thiện cụ thể.' }
+                ],
+                realtime: 'Đã định hướng bổ sung khái niệm giải thích phản thực.'
+              },
+              areYouSure: [
+                { focus: 'Lỗ hổng lập luận', q: 'Giải thích quá chi tiết công thức có tạo kẽ hở trục lợi?', a: 'Điều chỉnh: chỉ công bố yếu tố phản thực định hướng hành vi, không lộ trọng số mô hình.', tag: 'revised' },
+                { focus: 'Thiếu dẫn chứng', q: 'Chuẩn pháp lý nào yêu cầu quyền được giải thích?', a: 'Dẫn Điều 22 GDPR và Đạo luật ECOA.', tag: 'held_with_reason' },
+                { focus: 'Giả định ngầm', q: 'Chấm điểm thủ công có ít thiên kiến hơn thuật toán?', a: 'Giữ luận điểm cần kiểm toán thuật toán vì sai lệch mô hình nhân rộng đồng loạt trên hàng triệu hồ sơ.', tag: 'held_with_reason' }
+              ],
+              drafts: [
+                { label: 'Bản nháp 1 · Think First', time: '15:52', html: 'Xóa cột giới tính không đủ để chấm điểm tín dụng công bằng.' },
+                { label: 'Bản nháp 2 · Sau Co-Think', time: '16:08', html: 'Xóa thuộc tính nhạy cảm vẫn để lọt định kiến qua <span class="diff-add">các biến đại diện như mã bưu chính</span>.' },
+                { label: 'Bản cuối · Sau Are you sure?', time: '16:20', html: 'Cần kết hợp kiểm toán biến đại diện với <span class="diff-add">giải thích phản thực theo tinh thần Điều 22 GDPR mà không làm lộ trọng số độc quyền</span>.' }
+              ],
+              telemetry: [
+                { k: 'Thời gian gõ trực tiếp', v: '28 phút · 100% tự soạn' },
+                { k: 'Lượt chỉnh sửa có chủ đích', v: '10 lượt sửa lập luận' },
+                { k: 'Tỷ lệ minh bạch AI', v: '98% · Không bất thường' }
+              ],
+              quotes: [
+                { text: '“Xóa cột dữ liệu nhạy cảm không đồng nghĩa với công bằng thuật toán khi các biến đại diện vẫn mã hóa ngầm cấu trúc bất bình đẳng.”', attr: 'Think First → Bản cuối' }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const REPORT_DATA = {
+      un: {
+        label: 'Nguyễn Uyển Nhi · SV220104 · Lớp KTCT-204',
+        summary: '+0.75 điểm TB học kỳ',
+        growth: [
+          { label: 'Phản biện', start: 2.9, end: 3.8, note: '+0.4 từ Perspective Lab' },
+          { label: 'Đào sâu', start: 2.8, end: 3.6, note: '+0.8 tiến bộ đều' },
+          { label: 'Kiểm chứng', start: 2.7, end: 3.4, note: 'Dẫn nguồn ILO, TopDev' },
+          { label: 'Nội hóa', start: 3.0, end: 3.7, note: '100% tự diễn đạt' },
+          { label: 'Chủ động', start: 3.1, end: 3.8, note: 'Đủ 100% Think First' },
+          { label: 'Minh bạch AI', start: 3.2, end: 3.9, note: 'Không cảnh báo' }
+        ],
+        alerts: [
+          { title: 'Mức độ phụ thuộc AI: Thấp (An toàn)', tone: 'emerald', desc: 'Hoàn tất 100% Think First trước khi mở Co-Think trên cả 6 bài tập học kỳ.' },
+          { title: 'Đóng góp từ Perspective Lab', tone: 'cobalt', desc: 'Thực hành 4 phiên phản biện tự do, giúp chỉ số Phản biện tăng từ 2.9 lên 3.8 / 4.0.' },
+          { title: 'Khuyến nghị cho Phụ huynh', tone: 'neutral', desc: 'Khuyến khích duy trì thói quen kiểm chứng nguồn số liệu Việt Nam khi viết luận chuyên ngành.' }
+        ],
+        benchmarks: [
+          { crit: 'Phản biện', val: '3.8', gradeStd: '3.0', schoolAvg: '3.1' },
+          { crit: 'Đào sâu', val: '3.6', gradeStd: '3.0', schoolAvg: '3.0' },
+          { crit: 'Kiểm chứng', val: '3.4', gradeStd: '2.9', schoolAvg: '2.9' },
+          { crit: 'Nội hóa', val: '3.7', gradeStd: '3.1', schoolAvg: '3.2' },
+          { crit: 'Minh bạch AI', val: '3.9', gradeStd: '3.2', schoolAvg: '3.3' }
+        ],
+        decisions: [
+          { item: 'Bài tập KTCT-204 #3', ai: 'Gợi ý 3.6 / 4.0 (Kiểm chứng)', teacher: 'Thầy Hùng giữ nguyên 3.4 & ghi nhận nguồn TopDev 2025' },
+          { item: 'Bài tập KTCT-204 #2', ai: 'Gợi ý 8.25 / 10', teacher: 'Thầy Hùng nâng lên 8.75 / 10 vì lập luận Are you sure? sắc bén' }
+        ]
+      },
+      gb: {
+        label: 'Lê Gia Bảo · SV220142 · Lớp KTCT-204',
+        summary: '+0.32 điểm TB học kỳ',
+        growth: [
+          { label: 'Phản biện', start: 2.3, end: 2.6, note: 'Cần rèn thêm đối chất' },
+          { label: 'Đào sâu', start: 2.4, end: 2.8, note: 'Có tiến bộ cuối kỳ' },
+          { label: 'Kiểm chứng', start: 2.2, end: 2.5, note: 'Thiếu trích dẫn gốc' },
+          { label: 'Nội hóa', start: 2.4, end: 2.7, note: 'Còn bám sát cấu trúc AI' },
+          { label: 'Chủ động', start: 2.5, end: 2.8, note: 'Think First còn ngắn' },
+          { label: 'Minh bạch AI', start: 2.6, end: 2.1, note: '1 cảnh báo Bản nháp 2' }
+        ],
+        alerts: [
+          { title: 'Cảnh báo phụ thuộc AI: Cần theo dõi', tone: 'amber', desc: 'Phát hiện 2 lần thử dán bị chặn ở Co-Think và đoạn văn chèn nhanh ở Bản nháp 2.' },
+          { title: 'Điểm tích cực cần ghi nhận', tone: 'cobalt', desc: 'Ở vòng Are you sure?, sinh viên đã tự diễn đạt lại kết luận bằng ngôn ngữ riêng.' },
+          { title: 'Khuyến nghị phối hợp Gia đình & Giảng viên', tone: 'neutral', desc: 'Gợi ý thực hành 2 phiên Perspective Lab mỗi tuần để hình thành thói quen phản biện độc lập.' }
+        ],
+        benchmarks: [
+          { crit: 'Phản biện', val: '2.6', gradeStd: '3.0', schoolAvg: '3.1' },
+          { crit: 'Đào sâu', val: '2.8', gradeStd: '3.0', schoolAvg: '3.0' },
+          { crit: 'Kiểm chứng', val: '2.5', gradeStd: '2.9', schoolAvg: '2.9' },
+          { crit: 'Nội hóa', val: '2.7', gradeStd: '3.1', schoolAvg: '3.2' },
+          { crit: 'Minh bạch AI', val: '2.1', gradeStd: '3.2', schoolAvg: '3.3' }
+        ],
+        decisions: [
+          { item: 'Cảnh báo Bản nháp 2', ai: 'AI gắn cờ cảnh báo nhịp gõ (không tự trừ điểm)', teacher: 'Thầy Hùng xem Dòng thời gian bản nháp và trực tiếp trao đổi với sinh viên' }
+        ]
+      },
+      cohort: {
+        label: 'Toàn khối KTCT-204 · 128 sinh viên · 4 lớp học phần',
+        summary: '+0.61 điểm TB toàn khối',
+        growth: [
+          { label: 'Phản biện', start: 2.6, end: 3.3, note: '+0.7 toàn khối' },
+          { label: 'Đào sâu', start: 2.7, end: 3.3, note: '+0.6 toàn khối' },
+          { label: 'Kiểm chứng', start: 2.5, end: 3.1, note: '+0.6 toàn khối' },
+          { label: 'Nội hóa', start: 2.8, end: 3.4, note: '+0.6 toàn khối' },
+          { label: 'Chủ động', start: 2.9, end: 3.5, note: '89% hoàn tất Think First' },
+          { label: 'Minh bạch AI', start: 3.0, end: 3.6, note: '94% không có bất thường' }
+        ],
+        alerts: [
+          { title: 'Tỷ lệ tự chủ tư duy toàn khối: 94%', tone: 'emerald', desc: '120/128 sinh viên hoàn thành trọn vẹn luồng 3 chặng không có cảnh báo phụ thuộc.' },
+          { title: 'Hiệu quả Perspective Lab cấp khoa', tone: 'cobalt', desc: 'Nhóm sinh viên dùng Perspective Lab ≥ 2 lần/tháng đạt điểm Phản biện cao hơn 0.45 mức 0–4.' },
+          { title: '8 sinh viên cần kèm cặp thêm', tone: 'amber', desc: 'Đã lập danh sách hỗ trợ trực tiếp với cố vấn học tập thay vì xử phạt tự động.' }
+        ],
+        benchmarks: [
+          { crit: 'Phản biện', val: '3.3', gradeStd: '3.0', schoolAvg: '3.1' },
+          { crit: 'Đào sâu', val: '3.3', gradeStd: '3.0', schoolAvg: '3.0' },
+          { crit: 'Kiểm chứng', val: '3.1', gradeStd: '2.9', schoolAvg: '2.9' },
+          { crit: 'Nội hóa', val: '3.4', gradeStd: '3.1', schoolAvg: '3.2' },
+          { crit: 'Minh bạch AI', val: '3.6', gradeStd: '3.2', schoolAvg: '3.3' }
+        ],
+        decisions: [
+          { item: 'Quy tắc quản trị toàn trường', ai: 'AI chỉ phân tích dấu vết & gợi ý thang 0–4', teacher: '100% điểm số học phần do Giảng viên phê duyệt; 18% bài được giảng viên tinh chỉnh rubric' }
+        ]
+      }
+    };
+
+    /* =====================================================
+       UTILITIES
+       ===================================================== */
+    function getActiveAssignment() {
+      return state.assignments.find(a => a.id === state.activeAssignmentId) || state.assignments[0];
+    }
+
+    function getActiveStudentCtx() {
+      for (const a of state.assignments) {
+        const s = a.students.find(st => st.id === state.activeStudentId);
+        if (s) return { assignment: a, student: s };
+      }
+      return { assignment: state.assignments[0], student: state.assignments[0].students[0] };
+    }
+
+    function totalPending() {
+      return state.assignments.reduce((sum, a) => sum + a.students.filter(s => s.status === 'pending').length, 0);
+    }
+
+    function matrixClass(v) {
+      if (v >= 3.5) return 'mx-5';
+      if (v >= 3.1) return 'mx-4';
+      if (v >= 2.7) return 'mx-3';
+      if (v >= 2.2) return 'mx-2';
+      return 'mx-1';
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    /* =====================================================
+       VIEW SWITCHING
+       ===================================================== */
+    function switchView(name) {
+      state.activeView = name;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.view === name;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      if (name === 'workbench') renderWorkbench();
+      if (name === 'builder') renderBuilder();
+      if (name === 'grading') renderGrading();
+      if (name === 'school') renderSchool();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openStudent(sid, aid) {
+      if (aid) state.activeAssignmentId = aid;
+      state.activeStudentId = sid;
+      state.activeDraftStep = 2;
+      switchView('grading');
+    }
+
+    /* =====================================================
+       VIEW 1: BÀN LÀM VIỆC
+       ===================================================== */
+    function renderWorkbench() {
+      const pend = totalPending();
+      document.getElementById('navPendingBadge').textContent = pend;
+
+      document.getElementById('metricStrip').innerHTML = `
+        <div class="metric-cell">
+          <div class="metric-label">Bài tập 3 chặng đang mở</div>
+          <div class="metric-val">${state.assignments.length}</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Bài nộp chờ chấm</div>
+          <div class="metric-val amber">${pend}</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Hoàn tất Think First độc lập</div>
+          <div class="metric-val emerald">87%</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Trung bình 6 tiêu chí (0–4)</div>
+          <div class="metric-val cobalt">3.4 / 4.0</div>
+        </div>
+      `;
+
+      document.getElementById('assignCountText').textContent = `${state.assignments.length} bài tập`;
+
+      const list = document.getElementById('assignList');
+      list.innerHTML = state.assignments.map(a => {
+        const p = a.students.filter(s => s.status === 'pending').length;
+        return `
+          <button type="button" class="assign-item ${a.id === state.activeAssignmentId ? 'active' : ''}" data-aid="${a.id}">
+            <div class="assign-course">
+              <span>${a.course}</span>
+              ${p > 0 ? `<span class="pill pill-amber">${p} chờ chấm</span>` : `<span class="pill pill-emerald">Đủ điểm</span>`}
+            </div>
+            <div class="assign-title">${a.title}</div>
+            <div class="assign-foot">
+              <span>${a.submitted}/${a.total} đã nộp</span>
+              <span>Think First · Co-Think · Are you sure?</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.assign-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeAssignmentId = btn.dataset.aid;
+          renderWorkbench();
+        });
+      });
+
+      const a = getActiveAssignment();
+      document.getElementById('ctxCourse').textContent = a.course;
+      document.getElementById('ctxTitle').textContent = a.title;
+      document.getElementById('ctxDue').textContent = a.due;
+      document.getElementById('ctxChips').innerHTML = [
+        `<span class="pill pill-cobalt">Think First: ${a.config.thinkFirst}</span>`,
+        a.config.coThinkBlur ? `<span class="pill pill-cobalt">Co-Think: Che mờ 30/70 · ${a.config.unlockCount} câu mở khóa</span>` : `<span class="pill">Co-Think: Mở trực tiếp</span>`,
+        a.config.copyLock ? `<span class="pill">Khóa copy/paste</span>` : '',
+        a.config.ays ? `<span class="pill pill-emerald">Are you sure?: ${a.config.aysCount} câu</span>` : `<span class="pill">Are you sure?: Tắt</span>`
+      ].filter(Boolean).join('');
+
+      // 6-criteria Matrix
+      const table = document.getElementById('classMatrix');
+      const headCols = a.students.map(s => `<th><button type="button" class="mx-student-btn" data-sid="${s.id}" title="${s.name}">${s.initials}</button></th>`).join('');
+      const rows = CRITERIA.map(c => {
+        const tds = a.students.map(s => {
+          const v = s.scores[c.key];
+          return `<td class="mx-cell ${matrixClass(v)}" data-sid="${s.id}" data-sname="${s.name}" data-crit="${c.label}" data-val="${v.toFixed(1)}">${v.toFixed(1)}</td>`;
+        }).join('');
+        return `<tr><td class="crit-name-cell">${c.label}</td>${tds}</tr>`;
+      }).join('');
+      table.innerHTML = `<thead><tr><th class="col-crit">6 tiêu chí (0–4)</th>${headCols}</tr></thead><tbody>${rows}</tbody>`;
+
+      const hoverEl = document.getElementById('matrixHoverText');
+      table.querySelectorAll('.mx-cell').forEach(cell => {
+        cell.addEventListener('mouseenter', () => {
+          hoverEl.innerHTML = `<strong style="color:var(--ink);">${cell.dataset.sname}</strong> · ${cell.dataset.crit}: <strong style="color:var(--cobalt);">${cell.dataset.val} / 4.0</strong> (nhấn để mở bằng chứng)`;
+        });
+        cell.addEventListener('click', () => openStudent(cell.dataset.sid, a.id));
+      });
+      table.querySelectorAll('.mx-student-btn').forEach(btn => {
+        btn.addEventListener('click', () => openStudent(btn.dataset.sid, a.id));
+      });
+
+      // 3 Behavior & AI Transparency Indicators
+      document.getElementById('wbIndicators').innerHTML = a.indicators.map(ind => {
+        const col = ind.tone === 'emerald' ? 'var(--emerald)' : ind.tone === 'amber' ? 'var(--amber)' : 'var(--cobalt)';
+        return `
+          <div class="ind-card">
+            <div class="ind-kicker">${ind.kicker}</div>
+            <div class="ind-num" style="color:${col};">${ind.val}</div>
+            <div class="ind-desc">${ind.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Submissions Table
+      renderSubmissions(a);
+    }
+
+    function renderSubmissions(a) {
+      const tbody = document.getElementById('submissionsTbody');
+      const items = state.tableFilter === 'pending' ? a.students.filter(s => s.status === 'pending') : a.students;
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:26px; color:var(--ink-500);">Đã chốt điểm toàn bộ bài nộp. Chọn <strong>Tất cả</strong> để xem lại.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items.map(s => `
+        <tr data-sid="${s.id}">
+          <td>
+            <div class="st-cell">
+              <span class="st-avatar">${s.initials}</span>
+              <div>
+                <div class="st-name">${s.name}</div>
+                <div class="st-meta">${s.code} · ${s.submittedAt}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <span class="pill pill-emerald">Think First</span>
+              <span class="pill pill-emerald">Co-Think</span>
+              <span class="pill pill-emerald">Are you sure?</span>
+            </div>
+          </td>
+          <td>
+            <span class="pill ${s.transparency.tone === 'emerald' ? 'pill-emerald' : 'pill-amber'}">${s.transparency.label}</span>
+          </td>
+          <td>
+            ${s.status === 'pending'
+              ? `<span class="pill pill-amber">Chờ chấm</span>`
+              : `<span class="pill pill-emerald">Đã chốt · ${s.score.toFixed(1)}/10</span>`}
+          </td>
+          <td style="text-align:right; font-weight:600; color:var(--cobalt);">${s.status === 'pending' ? 'Chấm điểm →' : 'Xem lại →'}</td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('tr[data-sid]').forEach(tr => {
+        tr.addEventListener('click', () => openStudent(tr.dataset.sid, a.id));
+      });
+    }
+
+    /* =====================================================
+       VIEW 2: GIAO BÀI
+       ===================================================== */
+    function renderBuilder() {
+      renderUnlockList();
+      updateBuilderPreview();
+    }
+
+    function renderUnlockList() {
+      const list = document.getElementById('unlockList');
+      document.getElementById('unlockCountPill').textContent = `${state.builderUnlockQuestions.length} câu hỏi`;
+      if (!state.builderUnlockQuestions.length) {
+        list.innerHTML = `<div style="font-size:12.5px; color:var(--ink-500); padding:6px 2px;">Chưa có câu hỏi mở khóa nào.</div>`;
+        return;
+      }
+      list.innerHTML = state.builderUnlockQuestions.map((q, i) => `
+        <div class="unlock-item">
+          <span class="unlock-idx">Q${i + 1}</span>
+          <span style="flex:1; line-height:1.45;">${escapeHtml(q)}</span>
+          <button type="button" class="unlock-del" data-i="${i}" aria-label="Xóa câu hỏi">×</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.unlock-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.builderUnlockQuestions.splice(Number(btn.dataset.i), 1);
+          renderUnlockList();
+          updateBuilderPreview();
+        });
+      });
+    }
+
+    function updateBuilderPreview() {
+      const tfLabels = { none: 'Không bật', nudge: 'Nhắc nhẹ', required: 'Bắt buộc' };
+      const blur = document.getElementById('tBlur').checked;
+      const rt = document.getElementById('tRealtime').checked;
+      const cl = document.getElementById('tCopyLock').checked;
+      const ays = document.getElementById('tAys').checked;
+
+      document.getElementById('tfBody').style.opacity = state.builderTfMode === 'none' ? '0.45' : '1';
+      document.getElementById('unlockPanel').classList.toggle('disabled', !blur);
+      document.getElementById('ctBadge').textContent = blur ? 'Che mờ 30% / 70%' : 'Hiển thị trực tiếp';
+      document.getElementById('aysBody').style.opacity = ays ? '1' : '0.45';
+
+      document.getElementById('builderPreview').innerHTML = `
+        <div class="pt-step ${state.builderTfMode === 'none' ? 'off' : ''}">
+          <div class="pt-title">01 · Think First (${tfLabels[state.builderTfMode]})</div>
+          <div class="pt-desc">${state.builderTfMode === 'none' ? 'Sinh viên vào thẳng Co-Think.' : 'Viết luận điểm ban đầu trước khi AI phản hồi.'}</div>
+        </div>
+        <div class="pt-step">
+          <div class="pt-title">02 · Co-Think (${blur ? 'Che mờ 30% / 70%' : 'Mở thẳng'})</div>
+          <div class="pt-desc">
+            ${blur ? `Trả lời ${state.builderUnlockQuestions.length} câu hỏi giảng viên để mở khóa 70% phần phân tích.` : 'Hiển thị toàn bộ phản hồi AI.'}
+            <div style="margin-top:6px; display:flex; gap:4px; flex-wrap:wrap;">
+              ${rt ? '<span class="pill pill-cobalt">Nhận xét thời gian thực</span>' : ''}
+              ${cl ? '<span class="pill">Khóa copy/paste</span>' : ''}
+            </div>
+          </div>
+        </div>
+        <div class="pt-step ${ays ? '' : 'off'}">
+          <div class="pt-title">03 · Are you sure? (${ays ? state.builderAysCount + ' câu phản biện' : 'Đang tắt'})</div>
+          <div class="pt-desc">${ays ? `AI phản biện ${state.builderAysCount} câu về lỗ hổng logic, dẫn chứng và giả định ngầm trước khi nộp.` : 'Nộp bài trực tiếp sau Co-Think.'}</div>
+        </div>
+      `;
+    }
+
+    /* =====================================================
+       VIEW 3: CHẤM ĐIỂM
+       ===================================================== */
+    function renderGrading() {
+      const { assignment, student } = getActiveStudentCtx();
+
+      // Student switcher
+      const sw = document.getElementById('studentSwitcher');
+      sw.innerHTML = assignment.students.map(s => `
+        <button type="button" class="st-tab ${s.id === student.id ? 'active' : ''}" data-sid="${s.id}">
+          <span class="dot ${s.status === 'pending' ? 'dot-amber' : 'dot-emerald'}"></span>
+          <span>${s.name.split(' ').slice(-2).join(' ')}</span>
+        </button>
+      `).join('');
+      sw.querySelectorAll('.st-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeStudentId = btn.dataset.sid;
+          state.activeDraftStep = 2;
+          renderGrading();
+        });
+      });
+
+      document.getElementById('gradingCtxLabel').textContent = `${assignment.course} · ${assignment.title}`;
+      document.getElementById('gStudentName').textContent = `${student.name} (${student.code})`;
+      document.getElementById('gStudentMeta').textContent = `Nộp lúc ${student.submittedAt} · Thang năng lực 6 tiêu chí (0–4)`;
+
+      const avg4 = (CRITERIA.reduce((sum, c) => sum + student.scores[c.key], 0) / CRITERIA.length).toFixed(2);
+      document.getElementById('gHeaderPills').innerHTML = [
+        `<span class="pill pill-cobalt">Trung bình: ${avg4} / 4.0</span>`,
+        student.labBoost ? `<span class="pill pill-emerald">${student.labBoost}</span>` : ''
+      ].filter(Boolean).join('');
+
+      // 6-axis Radar SVG
+      document.getElementById('radarWrap').innerHTML = buildHexRadar(student.scores);
+
+      // 6-criteria bars
+      document.getElementById('critBarsWrap').innerHTML = CRITERIA.map(c => {
+        const v = student.scores[c.key];
+        const pct = Math.min(100, (v / 4) * 100);
+        return `
+          <div class="crit-bar-row">
+            <span class="crit-bar-label">${c.label}</span>
+            <div class="crit-track"><div class="crit-fill ${v >= 3.5 ? 'high' : ''}" style="width:${pct}%;"></div></div>
+            <span class="crit-num">${v.toFixed(1)}/4</span>
+          </div>
+        `;
+      }).join('');
+
+      // Stage 1: Think First
+      document.getElementById('gTfMeta').textContent = student.thinkFirst.meta;
+      document.getElementById('gTfThesis').textContent = student.thinkFirst.thesis;
+
+      // Stage 2: Co-Think
+      const copyPill = document.getElementById('gCopyPill');
+      copyPill.className = 'pill ' + (student.coThink.copyOk ? 'pill-emerald' : 'pill-amber');
+      copyPill.textContent = student.coThink.copyOk ? 'Khóa copy/paste: Tuân thủ' : 'Khóa copy/paste: 2 lần thử dán bị chặn';
+
+      document.getElementById('gCoThinkBody').innerHTML = student.coThink.qa.map((item, i) => `
+        <div class="qa-item">
+          <div class="qa-q">
+            <span>Câu hỏi mở khóa #${i + 1}: ${item.q}</span>
+            <span class="pill pill-cobalt">Đã mở khóa 70%</span>
+          </div>
+          <div class="qa-a">${item.a}</div>
+        </div>
+      `).join('') + `<div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); font-size:12.5px; color:var(--ink-500);"><strong style="color:var(--ink);">Nhận xét thời gian thực:</strong> ${student.coThink.realtime}</div>`;
+
+      // Stage 3: Are you sure?
+      const held = student.areYouSure.filter(x => x.tag === 'held_with_reason').length;
+      const rev = student.areYouSure.filter(x => x.tag === 'revised').length;
+      document.getElementById('gAysBadge').textContent = `${held} held_with_reason · ${rev} revised`;
+      document.getElementById('gAysBody').innerHTML = student.areYouSure.map((x, i) => `
+        <div class="qa-item">
+          <div class="qa-q">
+            <span><strong>Câu ${i + 1} (${x.focus}):</strong> ${x.q}</span>
+            <span class="code-tag ${x.tag === 'held_with_reason' ? 'pill-emerald' : 'pill-amber'}">${x.tag}</span>
+          </div>
+          <div class="qa-a">${x.a}</div>
+        </div>
+      `).join('');
+
+      // Phase 2: Draft Timeline
+      renderDraftTimeline(student);
+
+      // Quoted Highlights
+      document.getElementById('gQuotesWrap').innerHTML = student.quotes.map(q => `
+        <div class="quote-card">
+          <p class="quote-body">${q.text}</p>
+          <div class="quote-attr">${q.attr}</div>
+        </div>
+      `).join('');
+
+      // Right Sticky Rail
+      const scoreIn = document.getElementById('scoreInput');
+      const fbIn = document.getElementById('feedbackInput');
+      scoreIn.value = student.score !== null ? student.score : '';
+      fbIn.value = student.feedback || '';
+      syncQuickScores(scoreIn.value);
+
+      // Rubric 0-4 Override controls
+      document.getElementById('overrideStatusText').textContent = student.overridden ? 'Giảng viên đã điều chỉnh' : 'Gợi ý hệ thống';
+      document.getElementById('rubricOverrideList').innerHTML = CRITERIA.map(c => `
+        <div class="override-row">
+          <span style="color:var(--ink-700); font-weight:500;">${c.label}</span>
+          <div class="override-ctrl">
+            <button type="button" class="ov-btn" data-ck="${c.key}" data-d="-0.2">−</button>
+            <span class="ov-val">${student.scores[c.key].toFixed(1)}</span>
+            <button type="button" class="ov-btn" data-ck="${c.key}" data-d="0.2">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.ov-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.ck;
+          const d = Number(btn.dataset.d);
+          const next = Math.max(0, Math.min(4, Math.round((student.scores[k] + d) * 10) / 10));
+          student.scores[k] = next;
+          student.overridden = true;
+          renderGrading();
+        });
+      });
+
+      const railStatus = document.getElementById('railStatus');
+      const confirmBox = document.getElementById('confirmBox');
+      if (student.status === 'graded') {
+        railStatus.className = 'pill pill-emerald';
+        railStatus.textContent = `Đã chốt · ${student.score.toFixed(1)}`;
+        confirmBox.classList.add('show');
+        document.getElementById('confirmTitle').textContent = `Đã chốt điểm ${student.score.toFixed(1)} / 10`;
+        document.getElementById('confirmDesc').textContent = `Điểm và nhận xét của ${student.name} đã được ghi nhận.`;
+      } else {
+        railStatus.className = 'pill pill-amber';
+        railStatus.textContent = 'Chờ chấm';
+        confirmBox.classList.remove('show');
+      }
+
+      document.getElementById('navPendingBadge').textContent = totalPending();
+    }
+
+    function renderDraftTimeline(student) {
+      const tabs = document.getElementById('draftTabs');
+      tabs.innerHTML = student.drafts.map((d, i) => `
+        <button type="button" class="draft-tab ${i === state.activeDraftStep ? 'active' : ''}" data-di="${i}">
+          <div>${d.label}</div>
+          <div style="font-size:11px; font-weight:500; opacity:0.75; margin-top:2px;">${d.time}</div>
+        </button>
+      `).join('');
+
+      tabs.querySelectorAll('.draft-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeDraftStep = Number(btn.dataset.di);
+          renderDraftTimeline(student);
+        });
+      });
+
+      const activeDraft = student.drafts[state.activeDraftStep] || student.drafts[student.drafts.length - 1];
+      document.getElementById('draftDiffContent').innerHTML = activeDraft.html;
+
+      document.getElementById('draftTelemetry').innerHTML = student.telemetry.map(t => `
+        <div class="tele-box">
+          <div class="tele-k">${t.k}</div>
+          <div class="tele-v">${t.v}</div>
+        </div>
+      `).join('');
+    }
+
+    function buildHexRadar(scores) {
+      const cx = 120, cy = 116, r = 74;
+      const n = CRITERIA.length;
+      function pt(i, rad) {
+        const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+        return [cx + rad * Math.cos(ang), cy + rad * Math.sin(ang)];
+      }
+      const rings = [0.25, 0.5, 0.75, 1].map(sc => {
+        const pts = CRITERIA.map((_, i) => pt(i, r * sc).map(v => v.toFixed(1)).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="rgba(10,13,18,0.1)" stroke-width="1" />`;
+      }).join('');
+      const axes = CRITERIA.map((_, i) => {
+        const [x, y] = pt(i, r);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(10,13,18,0.08)" stroke-width="1" />`;
+      }).join('');
+      const dataPts = CRITERIA.map((c, i) => pt(i, (r * scores[c.key]) / 4));
+      const poly = dataPts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+      const dots = dataPts.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="#004E9A" stroke="#FFFFFF" stroke-width="1.6" />`).join('');
+      const labels = CRITERIA.map((c, i) => {
+        const [x, y] = pt(i, r + 21);
+        const anchor = Math.abs(x - cx) < 10 ? 'middle' : x > cx ? 'start' : 'end';
+        return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" font-weight="600" fill="#5A616E">${c.label}</text>`;
+      }).join('');
+      return `<svg width="240" height="232" viewBox="0 0 240 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Biểu đồ Radar 6 tiêu chí thang 0 đến 4">${rings}${axes}<polygon points="${poly}" fill="rgba(0,78,154,0.13)" stroke="#004E9A" stroke-width="2" stroke-linejoin="round" />${dots}${labels}</svg>`;
+    }
+
+    function syncQuickScores(val) {
+      document.querySelectorAll('.q-score').forEach(b => {
+        b.classList.toggle('active', val !== '' && Number(b.dataset.s) === Number(val));
+      });
+    }
+
+    /* =====================================================
+       VIEW 4: PHỤ HUYNH & NHÀ TRƯỜNG · LMS
+       ===================================================== */
+    function renderSchool() {
+      document.querySelectorAll('.dual-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === state.schoolSubView));
+      document.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.id === 'sub-' + state.schoolSubView));
+
+      // Report scope
+      const data = REPORT_DATA[state.reportScope];
+      document.getElementById('growthSubText').textContent = `${data.label} · Đầu kỳ (Tuần 1) → Cuối kỳ (Tuần 12)`;
+      document.getElementById('growthSummaryPill').textContent = data.summary;
+
+      document.getElementById('growthBarsBody').innerHTML = data.growth.map(g => {
+        const delta = (g.end - g.start).toFixed(1);
+        const sign = delta >= 0 ? '+' : '';
+        return `
+          <div class="growth-row">
+            <div>
+              <div style="font-size:12.5px; font-weight:600;">${g.label}</div>
+              <div style="font-size:11px; color:var(--ink-400);">${g.note}</div>
+            </div>
+            <div class="growth-track">
+              <div class="growth-end" style="width:${(g.end / 4) * 100}%;"></div>
+              <div class="growth-base" style="width:${(g.start / 4) * 100}%;"></div>
+            </div>
+            <div style="text-align:right; font-variant-numeric:tabular-nums;">
+              <div style="font-size:12.5px; font-weight:700;">${g.start.toFixed(1)} → ${g.end.toFixed(1)}</div>
+              <div style="font-size:11px; font-weight:600; color:${delta >= 0 ? 'var(--emerald)' : 'var(--amber)'};">${sign}${delta}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('transparencyAlertsBody').innerHTML = data.alerts.map(al => {
+        const pCls = al.tone === 'emerald' ? 'pill-emerald' : al.tone === 'amber' ? 'pill-amber' : al.tone === 'cobalt' ? 'pill-cobalt' : '';
+        return `
+          <div style="padding:12px 0; border-bottom:1px solid var(--line);">
+            <span class="pill ${pCls}" style="margin-bottom:6px;">${al.title}</span>
+            <div style="font-size:12.5px; color:var(--ink-700); line-height:1.5;">${al.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('benchmarkTable').innerHTML = `
+        <thead>
+          <tr>
+            <th>Tiêu chí (0–4)</th>
+            <th>Kết quả hiện tại</th>
+            <th>Chuẩn Đại học năm 2</th>
+            <th>Trung bình trường</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${data.benchmarks.map(b => `
+            <tr style="cursor:default;">
+              <td style="font-weight:600;">${b.crit}</td>
+              <td style="font-weight:700; color:var(--cobalt); font-variant-numeric:tabular-nums;">${b.val} / 4.0</td>
+              <td style="color:var(--ink-500); font-variant-numeric:tabular-nums;">${b.gradeStd}</td>
+              <td style="color:var(--ink-500); font-variant-numeric:tabular-nums;">${b.schoolAvg}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+
+      document.getElementById('aiVsTeacherBody').innerHTML = data.decisions.map(d => `
+        <div style="padding:12px 0; border-bottom:1px solid var(--line);">
+          <div style="font-size:12.5px; font-weight:700; color:var(--ink); margin-bottom:5px;">${d.item}</div>
+          <div style="font-size:12px; color:var(--ink-500); margin-bottom:4px;"><strong style="color:var(--ink-700);">AI phân tích:</strong> ${d.ai}</div>
+          <div style="font-size:12px; color:var(--cobalt);"><strong>Giảng viên quyết định:</strong> ${d.teacher}</div>
+        </div>
+      `).join('');
+
+      // LMS Sync Cards
+      document.getElementById('lmsCardsGrid').innerHTML = state.lmsProviders.map(p => `
+        <div class="lms-card">
+          <div>
+            <div class="lms-head">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="lms-mark">${p.abbr}</span>
+                <div>
+                  <div style="font-weight:700; font-size:14px;">${p.name}</div>
+                  <div style="font-size:11.5px; color:var(--ink-400);">${p.courses}</div>
+                </div>
+              </div>
+              <span class="pill ${p.status === 'connected' ? 'pill-emerald' : ''}">${p.status === 'connected' ? 'Đã kết nối' : 'Sẵn sàng'}</span>
+            </div>
+            <div style="margin-top:14px; font-size:12px; color:var(--ink-500); line-height:1.5;">
+              <div><strong style="color:var(--ink-700);">Phạm vi:</strong> ${p.scope}</div>
+              <div style="margin-top:4px;"><strong style="color:var(--ink-700);">Lần đồng bộ cuối:</strong> ${p.lastSync}</div>
+            </div>
+          </div>
+          <button type="button" class="btn ${p.status === 'connected' ? 'btn-outline' : 'btn-cobalt'} btn-sm lms-sync-btn" data-id="${p.id}" style="width:100%;">
+            ${p.status === 'connected' ? 'Đồng bộ ngay' : 'Kết nối LTI 1.3'}
+          </button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.lms-sync-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prov = state.lmsProviders.find(x => x.id === btn.dataset.id);
+          if (!prov) return;
+          prov.status = 'connected';
+          prov.lastSync = 'Vừa xong';
+          if (prov.id === 'moodle') prov.courses = '1 lớp mới kết nối';
+          renderSchool();
+          showToast(`Đã đồng bộ ${prov.name} (chỉ điểm tổng kết 0–10, bảo toàn bản nháp riêng tư).`);
+        });
+      });
+    }
+
+    /* =====================================================
+       EVENTS
+       ===================================================== */
+    document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+    document.getElementById('logoBtn').addEventListener('click', () => switchView('workbench'));
+    document.getElementById('topCreateBtn').addEventListener('click', () => switchView('builder'));
+    document.getElementById('wbCreateBtn').addEventListener('click', () => switchView('builder'));
+    document.getElementById('goSchoolFromWb').addEventListener('click', () => switchView('school'));
+    document.getElementById('backFromBuilder').addEventListener('click', () => switchView('workbench'));
+    document.getElementById('cancelBuilder').addEventListener('click', () => switchView('workbench'));
+    document.getElementById('backFromGrading').addEventListener('click', () => switchView('workbench'));
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tableFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderSubmissions(getActiveAssignment());
+      });
+    });
+
+    // Builder interactions
+    document.querySelectorAll('#tfModeSeg .seg-radio-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.builderTfMode = btn.dataset.tf;
+        document.querySelectorAll('#tfModeSeg .seg-radio-btn').forEach(b => b.classList.toggle('active', b === btn));
+        updateBuilderPreview();
+      });
+    });
+
+    function addUnlock() {
+      const inp = document.getElementById('newUnlockInput');
+      const v = inp.value.trim();
+      if (!v) return;
+      state.builderUnlockQuestions.push(v);
+      inp.value = '';
+      renderUnlockList();
+      updateBuilderPreview();
+    }
+    document.getElementById('addUnlockBtn').addEventListener('click', addUnlock);
+    document.getElementById('newUnlockInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); addUnlock(); }
+    });
+
+    ['tBlur', 'tRealtime', 'tCopyLock', 'tAys'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateBuilderPreview);
+    });
+
+    document.querySelectorAll('#aysCountGroup .count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.builderAysCount = Number(btn.dataset.n);
+        document.querySelectorAll('#aysCountGroup .count-btn').forEach(b => b.classList.toggle('active', b === btn));
+        updateBuilderPreview();
+      });
+    });
+
+    document.getElementById('builderForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('fTitle').value.trim();
+      if (!title) { showToast('Vui lòng nhập tên bài tập.'); return; }
+      const tfMap = { none: 'Không', nudge: 'Nhắc nhẹ', required: 'Bắt buộc' };
+      const id = 'a' + (state.assignments.length + 1);
+      const blur = document.getElementById('tBlur').checked;
+      const ays = document.getElementById('tAys').checked;
+
+      state.assignments.unshift({
+        id,
+        course: document.getElementById('fCourse').value,
+        title,
+        due: document.getElementById('fDue').value.trim() || '23:59 · 10/12/2026',
+        submitted: 1,
+        total: 28,
+        config: {
+          thinkFirst: tfMap[state.builderTfMode],
+          coThinkBlur: blur,
+          unlockCount: state.builderUnlockQuestions.length,
+          realtime: document.getElementById('tRealtime').checked,
+          copyLock: document.getElementById('tCopyLock').checked,
+          ays,
+          aysCount: state.builderAysCount
+        },
+        indicators: [
+          { kicker: 'Hành vi Think First', val: '100%', tone: 'emerald', desc: '1/1 bài nộp thử nghiệm hoàn thành luận điểm gốc.' },
+          { kicker: 'Chiều sâu Co-Think', val: blur ? `${state.builderUnlockQuestions.length} câu` : 'Mở thẳng', tone: 'cobalt', desc: blur ? 'Che mờ 30% / 70% theo danh sách câu hỏi giảng viên.' : 'Không bật che mờ.' },
+          { kicker: 'Cảnh báo minh bạch AI', val: '0 cảnh báo', tone: 'emerald', desc: 'Không ghi nhận bất thường bản nháp.' }
+        ],
+        students: [
+          {
+            id: 's_new_' + Date.now(), name: 'Ngô Minh Thư', code: 'SV220209', initials: 'MT', submittedAt: 'Vừa nộp',
+            status: 'pending', score: null, feedback: '', overridden: false,
+            labBoost: '+0.2 Phản biện từ Perspective Lab',
+            transparency: { label: 'Minh bạch cao', tone: 'emerald' },
+            scores: { phanBien: 3.5, daoSau: 3.4, kiemChung: 3.3, noiHoa: 3.5, chuDong: 3.6, minhBach: 3.8 },
+            thinkFirst: { meta: '10 phút · 112 từ · Trước khi mở AI', thesis: 'AI chỉ nên hỗ trợ phân luồng ca nguy cơ cao, còn quyền chẩn đoán cuối cùng phải thuộc bác sĩ để đảm bảo trách nhiệm lâm sàng.' },
+            coThink: {
+              copyOk: true,
+              qa: (state.builderUnlockQuestions.length ? state.builderUnlockQuestions : ['Phân tích rủi ro chính của AI trong đề bài.']).map(q => ({ q, a: 'Dữ liệu huấn luyện lệch độ tuổi có thể làm tăng âm tính giả; cần đối chiếu cận lâm sàng độc lập.' })),
+              realtime: 'Hoàn tất mở khóa Co-Think đúng trọng tâm.'
+            },
+            areYouSure: [
+              { focus: 'Lỗ hổng lập luận', q: 'Nếu bác sĩ quá tải và tin vào điểm xác suất AI thì sao?', a: 'Bổ sung yêu cầu hiển thị khoảng tin cậy và các ca ngoại lệ cạnh gợi ý AI.', tag: 'revised' },
+              { focus: 'Thiếu dẫn chứng', q: 'Ví dụ thực tế về thiên lệch dữ liệu y khoa?', a: 'Dẫn nghiên cứu mô hình sàng lọc da liễu giảm độ chính xác trên tông da ít xuất hiện trong tập huấn luyện.', tag: 'held_with_reason' },
+              { focus: 'Giả định ngầm', q: 'Giữ bác sĩ quyết định cuối có làm mất lợi ích tốc độ?', a: 'Không, vì AI vẫn rút ngắn bước sàng lọc sơ bộ để bác sĩ tập trung vào ca nguy cơ cao.', tag: 'held_with_reason' }
+            ],
+            drafts: [
+              { label: 'Bản nháp 1 · Think First', time: 'Vừa tạo', html: 'AI chỉ nên hỗ trợ sàng lọc sơ bộ trong y khoa.' },
+              { label: 'Bản cuối · Sau Are you sure?', time: 'Vừa nộp', html: 'AI hỗ trợ phân luồng ca nguy cơ cao, <span class="diff-add">đồng thời hiển thị khoảng tin cậy để bác sĩ giữ quyền chẩn đoán cuối cùng</span>.' }
+            ],
+            telemetry: [
+              { k: 'Thời gian gõ trực tiếp', v: '24 phút · 100% tự soạn' },
+              { k: 'Lượt chỉnh sửa có chủ đích', v: '8 lượt sửa' },
+              { k: 'Tỷ lệ minh bạch AI', v: '98% · Không bất thường' }
+            ],
+            quotes: [
+              { text: '“AI nên đóng vai trò hệ thống phân luồng ưu tiên ca nguy cơ cao, không thay thế trách nhiệm chẩn đoán cuối cùng của bác sĩ.”', attr: 'Bản cuối theo cấu hình mới' }
+            ]
+          }
+        ]
+      });
+
+      state.activeAssignmentId = id;
+      switchView('workbench');
+      showToast(`Đã xuất bản bài tập "${title}"`);
+    });
+
+    // Grading interactions
+    document.querySelectorAll('.q-score').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('scoreInput').value = btn.dataset.s;
+        syncQuickScores(btn.dataset.s);
+      });
+    });
+    document.getElementById('scoreInput').addEventListener('input', e => syncQuickScores(e.target.value));
+
+    document.querySelectorAll('[data-fb]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ta = document.getElementById('feedbackInput');
+        ta.value = ta.value.trim() ? ta.value.trim() + ' ' + btn.dataset.fb : btn.dataset.fb;
+      });
+    });
+
+    document.getElementById('finalizeBtn').addEventListener('click', () => {
+      const num = parseFloat(document.getElementById('scoreInput').value);
+      if (isNaN(num) || num < 0 || num > 10) {
+        showToast('Vui lòng nhập điểm hợp lệ từ 0 đến 10.');
+        return;
+      }
+      const { student } = getActiveStudentCtx();
+      student.score = Math.round(num * 100) / 100;
+      student.feedback = document.getElementById('feedbackInput').value.trim();
+      student.status = 'graded';
+      renderGrading();
+      showToast(`Đã chốt điểm ${student.score}/10 cho ${student.name}`);
+    });
+
+    document.getElementById('nextStudentBtn').addEventListener('click', () => {
+      const { assignment } = getActiveStudentCtx();
+      const next = assignment.students.find(s => s.status === 'pending') ||
+        state.assignments.flatMap(a => a.students.map(s => ({ a, s }))).find(x => x.s.status === 'pending')?.s;
+      if (next) {
+        for (const a of state.assignments) {
+          if (a.students.some(s => s.id === next.id)) {
+            state.activeAssignmentId = a.id;
+            state.activeStudentId = next.id;
+            state.activeDraftStep = 2;
+            renderGrading();
+            return;
+          }
+        }
+      }
+      showToast('Đã chấm hoàn tất tất cả bài nộp chờ chấm.');
+      switchView('workbench');
+    });
+
+    // School & LMS interactions
+    document.querySelectorAll('.dual-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.schoolSubView = btn.dataset.sub;
+        renderSchool();
+      });
+    });
+
+    document.querySelectorAll('#reportScopeStrip .st-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.reportScope = btn.dataset.scope;
+        document.querySelectorAll('#reportScopeStrip .st-tab').forEach(b => b.classList.toggle('active', b === btn));
+        renderSchool();
+      });
+    });
+
+    document.getElementById('exportReportBtn').addEventListener('click', () => {
+      showToast('Đã tạo liên kết báo cáo học kỳ chỉ đọc cho Phụ huynh & Nhà trường.');
+    });
+
+    /* Init */
+    renderWorkbench();
+    renderBuilder();
+    renderSchool();
+  </script>
+</body>
+</html>

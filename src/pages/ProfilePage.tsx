@@ -31,11 +31,11 @@ export const ProfilePage: React.FC = () => {
     try { const r: any = await api("/api/me/delete-data", { method: "POST", body: { confirm: "XOA" } }); toast.success(`Đã xóa ${r.deleted_chats} cuộc chat và ${r.deleted_submissions} bài nộp.`); await load(); }
     catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
   };
-  const empty = data.profile.evaluated === 0;
+  const empty = data.profile.evaluated === 0 && !(data.lab_summary && data.lab_summary.events > 0);
   return (
     <div className="space-y-6">
-      <div><h1 className="text-3xl tracking-tight">Hồ sơ tư duy của bạn</h1><p className="mt-1 text-ink-2">Tổng hợp 5 tiêu chí qua mọi bài đã được chấm. Trợ lý AI cũng dựa vào đây để nhắc đúng chỗ bạn hay bỏ sót.</p></div>
-      {empty ? <EmptyState icon={<UserRound className="h-8 w-8" />} title="Chưa có bài nào được chấm" text="Nộp một bài làm cùng trợ lý AI, hồ sơ sẽ xuất hiện ở đây." /> : (
+      <div><h1 className="text-2xl md:text-3xl font-bold tracking-tight">Hồ sơ tư duy của bạn</h1><p className="mt-1 text-sm text-ink-2">Tổng hợp Rubric 6 tiêu chí (thang 0–10) từ bài tập 3 chặng và dấu vết đối chất trong Perspective Lab. Trợ lý AI cũng dựa vào đây để nhắc đúng điểm bạn cần rèn thêm.</p></div>
+      {empty ? <EmptyState icon={<UserRound className="h-8 w-8" />} title="Chưa có dấu vết tư duy nào" text="Hoàn thành một bài tập 3 chặng hoặc luyện đối chất trong Perspective Lab, hồ sơ sẽ xuất hiện tại đây." /> : (
         <>
           <div className="card p-6"><ProfileView data={data} /></div>
           <div className="card p-6 space-y-4">

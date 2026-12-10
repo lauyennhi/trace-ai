@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceEdu — Less Paste, More Trace.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --alabaster: #FAFAF9;
+      --white: #FFFFFF;
+      --surface-subtle: #F3F2EF;
+      --obsidian: #0A0D12;
+      --navy: #041B2D;
+      --ink-secondary: #4B5563;
+      --ink-muted: #717885;
+      --cobalt: #004E9A;
+      --cobalt-deep: #003A75;
+      --cobalt-tint: rgba(0, 78, 154, 0.07);
+      --emerald: #0F7A4B;
+      --emerald-tint: rgba(15, 122, 75, 0.08);
+      --hairline: rgba(10, 13, 18, 0.08);
+      --hairline-strong: rgba(10, 13, 18, 0.14);
+      --topbar-h: 52px;
+      --font-display: 'Plus Jakarta Sans', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --shadow-drawer: 0 24px 60px rgba(10, 13, 18, 0.12), 0 2px 8px rgba(10, 13, 18, 0.05);
+      --shadow-tablet: 0 22px 56px rgba(10, 13, 18, 0.10), 0 2px 8px rgba(10, 13, 18, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      background: var(--alabaster);
+      color: var(--obsidian);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, a {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ================= MASTER SHELL ================= */
+    .hub-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: var(--alabaster);
+    }
+
+    /* ================= SLIM 52PX TRANSLUCENT TOP BAR ================= */
+    .hub-topbar {
+      flex: 0 0 var(--topbar-h);
+      height: var(--topbar-h);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      position: relative;
+      z-index: 60;
+    }
+
+    .hub-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-link svg {
+      height: 18px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--hairline-strong);
+    }
+
+    .brand-tagline {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    /* Floating Segmented Switcher */
+    .mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 3px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .mode-switcher::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mode-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      padding: 5px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .mode-pill:hover {
+      color: var(--obsidian);
+    }
+
+    .mode-pill .pill-index {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+      transition: color 180ms var(--ease);
+    }
+
+    .mode-pill.is-active {
+      background: var(--white);
+      color: var(--obsidian);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(10, 13, 18, 0.08), 0 0 0 1px rgba(10, 13, 18, 0.04);
+    }
+
+    .mode-pill.is-active .pill-index {
+      color: var(--cobalt);
+    }
+
+    /* Right Controls */
+    .hub-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .vp-segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .vp-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .vp-btn:hover {
+      color: var(--obsidian);
+    }
+
+    .vp-btn.is-active {
+      background: var(--white);
+      color: var(--obsidian);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(10, 13, 18, 0.07);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--white);
+      color: var(--obsidian);
+      font-size: 12px;
+      font-weight: 500;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: border-color 180ms var(--ease), background 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--obsidian);
+      background: var(--alabaster);
+    }
+
+    .ctrl-btn.is-open {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: var(--white);
+    }
+
+    .ctrl-btn.is-primary {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--white);
+    }
+
+    .ctrl-btn.is-primary:hover {
+      background: var(--cobalt-deep);
+      border-color: var(--cobalt-deep);
+      color: var(--white);
+    }
+
+    .ctrl-btn.icon-only {
+      width: 30px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .ctrl-btn svg,
+    .vp-btn svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    /* ================= FULL-HEIGHT STAGE ================= */
+    .hub-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      background: var(--alabaster);
+      transition: padding 220ms var(--ease);
+    }
+
+    .hub-stage.is-tablet {
+      padding: 16px 20px 20px;
+      background: var(--surface-subtle);
+    }
+
+    .viewport-frame {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: var(--alabaster);
+      overflow: hidden;
+      transition: max-width 240ms var(--ease), border-radius 240ms var(--ease), box-shadow 240ms var(--ease);
+    }
+
+    .hub-stage.is-tablet .viewport-frame {
+      max-width: 834px;
+      border-radius: 18px;
+      border: 1px solid var(--hairline-strong);
+      box-shadow: var(--shadow-tablet);
+    }
+
+    .mockup-iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: var(--alabaster);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+    }
+
+    .mockup-iframe.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    /* ================= KIEN TRUC 3 GIAI DOAN DRAWER ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: var(--topbar-h) 0 0 0;
+      background: rgba(10, 13, 18, 0.24);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 200ms ease, visibility 200ms ease;
+      z-index: 50;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .arch-drawer {
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      right: 0;
+      max-height: calc(100vh - var(--topbar-h) - 20px);
+      overflow-y: auto;
+      background: var(--white);
+      border-bottom: 1px solid var(--hairline-strong);
+      box-shadow: var(--shadow-drawer);
+      transform: translateY(-100%);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 260ms var(--ease), opacity 200ms ease, visibility 200ms ease;
+      z-index: 55;
+    }
+
+    .arch-drawer.is-open {
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 26px 28px 24px;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .drawer-eyebrow {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--obsidian);
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .drawer-title em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 25px;
+      color: var(--cobalt);
+      margin-left: 4px;
+    }
+
+    .drawer-sub {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      max-width: 760px;
+      line-height: 1.6;
+    }
+
+    .drawer-close {
+      appearance: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--alabaster);
+      color: var(--ink-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease);
+    }
+
+    .drawer-close:hover {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: var(--white);
+    }
+
+    /* 3-Phase Hairline Columns */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .phase-col {
+      padding: 22px 24px 22px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .phase-col + .phase-col {
+      padding-left: 24px;
+      border-left: 1px solid var(--hairline);
+    }
+
+    .phase-col:last-child {
+      padding-right: 0;
+    }
+
+    .phase-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .phase-num {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    .phase-scope {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .phase-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--obsidian);
+    }
+
+    .phase-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .phase-list li {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .phase-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 1px;
+      background: var(--cobalt);
+    }
+
+    .phase-list strong {
+      color: var(--obsidian);
+      font-weight: 600;
+    }
+
+    .drawer-foot {
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .shortcut-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .shortcut-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      font-family: var(--font-display);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--obsidian);
+      background: var(--alabaster);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 5px;
+    }
+
+    .drawer-jumps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .jump-btn {
+      appearance: none;
+      border: 1px solid var(--hairline-strong);
+      background: var(--white);
+      color: var(--obsidian);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .jump-btn:hover {
+      border-color: var(--obsidian);
+      background: var(--alabaster);
+    }
+
+    .jump-btn.is-cobalt {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--white);
+    }
+
+    .jump-btn.is-cobalt:hover {
+      background: var(--cobalt-deep);
+      border-color: var(--cobalt-deep);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1160px) {
+      .brand-divider,
+      .brand-tagline,
+      .hide-md {
+        display: none;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hub-topbar {
+        padding: 0 12px;
+        gap: 8px;
+      }
+      .vp-segmented {
+        display: none;
+      }
+      .phase-grid {
+        grid-template-columns: 1fr;
+      }
+      .phase-col,
+      .phase-col + .phase-col {
+        padding: 16px 0;
+        border-left: none;
+        border-top: 1px solid var(--hairline);
+      }
+      .phase-col:first-child {
+        border-top: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-shell">
+    <!-- SLIM 52PX TRANSLUCENT TOP BAR -->
+    <header class="hub-topbar" role="banner">
+      <div class="hub-left">
+        <a class="brand-link" id="brandHome" href="#landing" aria-label="Trace Edu Showcase">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 660 144" fill="none" stroke-linejoin="round" role="img" aria-label="Trace Edu">
+            <g stroke="#041B2D" stroke-width="17">
+              <path d="M0 8H88M44 8V120"/>
+              <path d="M112 42V120M112 76C112 54 126 44 148 44"/>
+              <path d="M354 80H418C418 62 404 48 386 48C368 48 354 62 354 80C354 98 368 112 386 112C398 112 408 106 414 96"/>
+            </g>
+            <path d="M318.2 61.6A32 32 0 0 0 271.4 55.5C254.5 69.6 245.5 90.4 228.6 104.5A32 32 0 1 1 228.6 55.5C245.5 69.6 254.5 90.4 271.4 104.5A32 32 0 0 0 318.2 98.4" stroke="#004E9A" stroke-width="17" stroke-linecap="butt"/>
+            <path d="M240 48V115" stroke="#004E9A" stroke-width="17" stroke-linecap="butt"/>
+            <g stroke="#041B2D" stroke-width="7">
+              <path d="M480 40H456V116H480M456 78H476"/>
+              <circle cx="522" cy="88" r="28"/>
+              <path d="M550 40V116"/>
+              <path d="M572 60V94C572 108 580 116 594 116C608 116 616 108 616 94M616 60V116"/>
+            </g>
+          </svg>
+        </a>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-tagline">Less Paste, More Trace.</span>
+      </div>
+
+      <nav class="mode-switcher" role="tablist" aria-label="Chuyển đổi nguyên mẫu TraceEdu">
+        <button class="mode-pill is-active" role="tab" aria-selected="true" data-mode="landing" id="tab-landing">
+          <span class="pill-index">01</span>
+          <span>Landing</span>
+        </button>
+        <button class="mode-pill" role="tab" aria-selected="false" data-mode="student" id="tab-student">
+          <span class="pill-index">02</span>
+          <span>Sinh viên</span>
+        </button>
+        <button class="mode-pill" role="tab" aria-selected="false" data-mode="lab" id="tab-lab">
+          <span class="pill-index">03</span>
+          <span>Perspective Lab</span>
+        </button>
+        <button class="mode-pill" role="tab" aria-selected="false" data-mode="teacher" id="tab-teacher">
+          <span class="pill-index">04</span>
+          <span>Giảng viên &amp; Trường</span>
+        </button>
+      </nav>
+
+      <div class="hub-controls">
+        <div class="vp-segmented" role="group" aria-label="Khung thiết bị">
+          <button class="vp-btn is-active" type="button" data-vp="desktop" title="Chế độ Desktop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Desktop</span>
+          </button>
+          <button class="vp-btn" type="button" data-vp="tablet" title="Chế độ Tablet (834px)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>Tablet</span>
+          </button>
+        </div>
+
+        <button class="ctrl-btn" type="button" id="archToggleBtn" aria-expanded="false" aria-controls="archDrawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span class="hide-md">Kiến trúc 3 Giai đoạn</span>
+        </button>
+
+        <button class="ctrl-btn icon-only" type="button" id="reloadFrameBtn" title="Tải lại màn hình đang xem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+
+        <a class="ctrl-btn is-primary" id="openFullscreenLink" href="mockup/landing.html" target="_blank" rel="noopener" title="Mở nguyên mẫu này ở tab toàn màn hình">
+          <span class="hide-md">Toàn màn hình</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <!-- KIẾN TRÚC 3 GIAI ĐOẠN DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+    <section class="arch-drawer" id="archDrawer" role="region" aria-label="Kiến trúc 3 Giai đoạn TraceEdu">
+      <div class="drawer-inner">
+        <div class="drawer-head">
+          <div>
+            <div class="drawer-eyebrow">Kiến trúc 3 Giai đoạn · TraceEdu Ecosystem</div>
+            <h2 class="drawer-title">Biến tương tác AI thành bằng chứng tư duy <em>Hmm…</em></h2>
+            <p class="drawer-sub">
+              TraceEdu đặt ma sát tư duy có chủ đích vào đúng điểm chạm của học sinh, ghi nhận tiến trình lập luận theo Rubric 6 tiêu chí (0–4) và trao cho giảng viên, phụ huynh, nhà trường dữ liệu đánh giá minh bạch.
+            </p>
+          </div>
+          <button class="drawer-close" type="button" id="drawerCloseBtn" aria-label="Đóng bảng kiến trúc">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="phase-grid">
+          <div class="phase-col">
+            <div class="phase-meta">
+              <span class="phase-num">Giai đoạn 01</span>
+              <span class="phase-scope">Lõi học tập &amp; Chấm điểm</span>
+            </div>
+            <h3 class="phase-title">Luồng 3 chặng, Perspective Lab &amp; Rubric 6 tiêu chí</h3>
+            <ul class="phase-list">
+              <li><strong>Think First:</strong> Học sinh tự định nghĩa vấn đề và lập luận gốc trước khi AI phản hồi.</li>
+              <li><strong>Co-Think:</strong> AI hiện 30% mở đầu, che mờ 70% còn lại — mở khóa bằng câu hỏi do giảng viên soạn, kèm nhận xét thời gian thực và khóa copy/paste.</li>
+              <li><strong>Are you sure?:</strong> 3 câu phản biện mục tiêu xoáy vào lỗ hổng logic, bằng chứng và giả định ngầm trước khi nộp.</li>
+              <li><strong>Perspective Lab:</strong> Chế độ độc lập 4 bước — bôi đen câu văn, kích hoạt <em>“Hmm… nếu nhìn từ phía ngược lại?”</em>, buộc Bảo vệ hoặc Điều chỉnh, cộng thẳng vào Rubric 0–4.</li>
+            </ul>
+          </div>
+
+          <div class="phase-col">
+            <div class="phase-meta">
+              <span class="phase-num">Giai đoạn 02</span>
+              <span class="phase-scope">Minh bạch &amp; Quản trị</span>
+            </div>
+            <h3 class="phase-title">Dòng thời gian bản nháp, Phụ huynh, Nhà trường &amp; LMS</h3>
+            <ul class="phase-list">
+              <li><strong>Lịch sử bản nháp:</strong> Đối chiếu Draft 1 → Draft 2 → Bản cuối để thấy rõ AI gợi ý gì và học sinh quyết định sửa gì.</li>
+              <li><strong>Cảnh báo minh bạch AI:</strong> Phát hiện tín hiệu bất thường hoặc phụ thuộc AI ngay trên bàn làm việc giảng viên.</li>
+              <li><strong>Phụ huynh &amp; Nhà trường:</strong> Báo cáo tiến bộ học kỳ theo 6 tiêu chí (0–4), minh bạch ranh giới quyết định của AI và Giáo viên.</li>
+              <li><strong>Tích hợp LMS:</strong> Đồng bộ Google Classroom, Canvas, Moodle cùng kiểm soát quyền riêng tư dữ liệu học sinh.</li>
+            </ul>
+          </div>
+
+          <div class="phase-col">
+            <div class="phase-meta">
+              <span class="phase-num">Giai đoạn 03</span>
+              <span class="phase-scope">Cá nhân hóa &amp; Cộng đồng</span>
+            </div>
+            <h3 class="phase-title">Nhiệm vụ thích ứng, Peer Review &amp; Chuẩn đối chiếu</h3>
+            <ul class="phase-list">
+              <li><strong>Nhiệm vụ cá nhân hóa:</strong> Gợi ý bài luyện hàng tuần theo điểm yếu thực tế trên Hồ sơ tư duy (ví dụ: luyện phát hiện giả định ngầm trong <strong>Perspective Lab</strong>).</li>
+              <li><strong>Peer Review:</strong> Không gian đánh giá chéo dấu vết tư duy giữa học sinh với gợi mở phản biện từ AI.</li>
+              <li><strong>Grade-level Benchmark:</strong> Đối chiếu năng lực tư duy theo cấp học cho học sinh, giảng viên và ban giám hiệu.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="drawer-foot">
+          <div class="shortcut-bar">
+            <span>Phím tắt:</span>
+            <span class="shortcut-item"><kbd class="kbd">1</kbd> Landing</span>
+            <span class="shortcut-item"><kbd class="kbd">2</kbd> Sinh viên</span>
+            <span class="shortcut-item"><kbd class="kbd">3</kbd> Perspective Lab</span>
+            <span class="shortcut-item"><kbd class="kbd">4</kbd> Giảng viên &amp; Trường</span>
+            <span class="shortcut-item"><kbd class="kbd">I</kbd> Kiến trúc</span>
+          </div>
+          <div class="drawer-jumps">
+            <button class="jump-btn" type="button" data-jump="landing">Landing</button>
+            <button class="jump-btn" type="button" data-jump="student">Sinh viên</button>
+            <button class="jump-btn is-cobalt" type="button" data-jump="lab">Perspective Lab</button>
+            <button class="jump-btn" type="button" data-jump="teacher">Giảng viên &amp; Trường</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL-HEIGHT IFRAME STAGE (ZERO DOUBLE SCROLLBARS) -->
+    <main class="hub-stage" id="hubStage">
+      <div class="viewport-frame" id="viewportFrame">
+        <iframe
+          class="mockup-iframe is-active"
+          id="frame-landing"
+          data-mode="landing"
+          src="mockup/landing.html"
+          title="TraceEdu — Landing Page"
+        ></iframe>
+        <iframe
+          class="mockup-iframe"
+          id="frame-student"
+          data-mode="student"
+          src="mockup/student-flow.html"
+          title="TraceEdu — Không gian Sinh viên"
+        ></iframe>
+        <iframe
+          class="mockup-iframe"
+          id="frame-lab"
+          data-mode="lab"
+          src="mockup/perspective-lab.html"
+          title="TraceEdu — Perspective Lab"
+        ></iframe>
+        <iframe
+          class="mockup-iframe"
+          id="frame-teacher"
+          data-mode="teacher"
+          src="mockup/teacher-flow.html"
+          title="TraceEdu — Giảng viên &amp; Nhà trường"
+        ></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const MODES = {
+        landing: {
+          file: 'mockup/landing.html',
+          title: 'TraceEdu — Less Paste, More Trace.'
+        },
+        student: {
+          file: 'mockup/student-flow.html',
+          title: 'TraceEdu — Không gian Sinh viên'
+        },
+        lab: {
+          file: 'mockup/perspective-lab.html',
+          title: 'TraceEdu — Perspective Lab'
+        },
+        teacher: {
+          file: 'mockup/teacher-flow.html',
+          title: 'TraceEdu — Giảng viên & Nhà trường'
+        }
+      };
+
+      const pills = Array.from(document.querySelectorAll('.mode-pill'));
+      const frames = {
+        landing: document.getElementById('frame-landing'),
+        student: document.getElementById('frame-student'),
+        lab: document.getElementById('frame-lab'),
+        teacher: document.getElementById('frame-teacher')
+      };
+      const vpButtons = Array.from(document.querySelectorAll('.vp-btn'));
+      const hubStage = document.getElementById('hubStage');
+      const openFullscreenLink = document.getElementById('openFullscreenLink');
+      const reloadFrameBtn = document.getElementById('reloadFrameBtn');
+      const archToggleBtn = document.getElementById('archToggleBtn');
+      const archDrawer = document.getElementById('archDrawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const drawerCloseBtn = document.getElementById('drawerCloseBtn');
+      const brandHome = document.getElementById('brandHome');
+      const jumpButtons = Array.from(document.querySelectorAll('[data-jump]'));
+
+      let activeMode = 'landing';
+      let drawerOpen = false;
+
+      function setMode(mode, updateHash) {
+        if (!MODES[mode]) return;
+        activeMode = mode;
+
+        pills.forEach(function (pill) {
+          const isMatch = pill.dataset.mode === mode;
+          pill.classList.toggle('is-active', isMatch);
+          pill.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+
+        Object.keys(frames).forEach(function (key) {
+          frames[key].classList.toggle('is-active', key === mode);
+        });
+
+        openFullscreenLink.setAttribute('href', MODES[mode].file);
+        document.title = MODES[mode].title;
+
+        if (updateHash) {
+          try {
+            history.replaceState(null, '', '#' + mode);
+          } catch (e) {
+            window.location.hash = mode;
+          }
+        }
+      }
+
+      function setViewport(vp) {
+        const isTablet = vp === 'tablet';
+        hubStage.classList.toggle('is-tablet', isTablet);
+        vpButtons.forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.dataset.vp === vp);
+        });
+      }
+
+      function setDrawer(open) {
+        drawerOpen = Boolean(open);
+        archDrawer.classList.toggle('is-open', drawerOpen);
+        drawerBackdrop.classList.toggle('is-open', drawerOpen);
+        archToggleBtn.classList.toggle('is-open', drawerOpen);
+        archToggleBtn.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false');
+        drawerBackdrop.setAttribute('aria-hidden', drawerOpen ? 'false' : 'true');
+      }
+
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          setMode(pill.dataset.mode, true);
+          if (drawerOpen) setDrawer(false);
+        });
+      });
+
+      vpButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setViewport(btn.dataset.vp);
+        });
+      });
+
+      archToggleBtn.addEventListener('click', function () {
+        setDrawer(!drawerOpen);
+      });
+
+      drawerBackdrop.addEventListener('click', function () {
+        setDrawer(false);
+      });
+
+      drawerCloseBtn.addEventListener('click', function () {
+        setDrawer(false);
+      });
+
+      brandHome.addEventListener('click', function (e) {
+        e.preventDefault();
+        setMode('landing', true);
+        setDrawer(false);
+      });
+
+      reloadFrameBtn.addEventListener('click', function () {
+        const frame = frames[activeMode];
+        if (!frame) return;
+        frame.src = MODES[activeMode].file;
+      });
+
+      jumpButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(btn.dataset.jump, true);
+          setDrawer(false);
+        });
+      });
+
+      window.addEventListener('hashchange', function () {
+        const h = window.location.hash.replace('#', '');
+        if (MODES[h]) setMode(h, false);
+      });
+
+      window.addEventListener('message', function (e) {
+        if (e && e.data && e.data.type === 'traceedu:navigate' && MODES[e.data.mode]) {
+          setMode(e.data.mode, true);
+          setDrawer(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === 'Escape' && drawerOpen) {
+          setDrawer(false);
+        } else if (e.key === '1') {
+          setMode('landing', true);
+          setDrawer(false);
+        } else if (e.key === '2') {
+          setMode('student', true);
+          setDrawer(false);
+        } else if (e.key === '3') {
+          setMode('lab', true);
+          setDrawer(false);
+        } else if (e.key === '4') {
+          setMode('teacher', true);
+          setDrawer(false);
+        } else if (e.key === 'i' || e.key === 'I') {
+          setDrawer(!drawerOpen);
+        }
+      });
+
+      const initialHash = window.location.hash.replace('#', '');
+      setMode(MODES[initialHash] ? initialHash : 'landing', false);
+    })();
+  </script>
+</body>
+</html>

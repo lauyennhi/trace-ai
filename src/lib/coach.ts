@@ -9,25 +9,68 @@
  */
 
 export const CRITERIA = [
-  { key: "tu_duy_phan_bien", label: "Phản biện", tip: "hãy thử chất vấn hoặc phản bác một ý của AI" },
-  { key: "dao_sau_van_de", label: "Đào sâu", tip: "hãy đặt câu hỏi cụ thể hơn thay vì hỏi chung chung" },
-  { key: "kiem_chung_thong_tin", label: "Kiểm chứng", tip: "hãy hỏi nguồn hoặc tự kiểm tra lại thông tin" },
-  { key: "noi_hoa_kien_thuc", label: "Nội hóa", tip: "hãy diễn giải lại bằng lời của chính bạn" },
-  { key: "tinh_chu_dong", label: "Chủ động", tip: "hãy nêu ý của bạn trước khi hỏi AI" },
+  { key: "xac_dinh_van_de", label: "Xác định vấn đề", short: "Vấn đề", source: "Think First", tip: "hãy gọi tên rõ vấn đề và giả định ban đầu trước khi hỏi AI" },
+  { key: "bang_chung", label: "Bằng chứng", short: "Bằng chứng", source: "Kiểm chứng nguồn", tip: "hãy hỏi nguồn hoặc đối chiếu số liệu đáng tin cậy" },
+  { key: "lap_luan", label: "Lập luận", short: "Lập luận", source: "Are you sure?", tip: "hãy kiểm tra tính nhất quán và vá các lỗ hổng logic" },
+  { key: "da_goc_nhin", label: "Đa góc nhìn", short: "Đa góc nhìn", source: "Perspective Lab", tip: "hãy thử đặt mình vào góc nhìn đối lập để soi lại câu viết" },
+  { key: "tu_duy_doc_lap", label: "Tư duy độc lập", short: "Độc lập", source: "Dấu vết bản nháp", tip: "hãy tự diễn giải và chọn lọc ý AI bằng lời của chính bạn" },
+  { key: "dung_ai_co_trach_nhiem", label: "Dùng AI có trách nhiệm", short: "Dùng AI", source: "Co-Think", tip: "hãy hợp tác qua 3 chặng minh bạch thay vì xin đáp án có sẵn" },
 ] as const;
 export type CriterionKey = (typeof CRITERIA)[number]["key"];
 export const criterionLabel = (k: string) => CRITERIA.find((c) => c.key === k)?.label ?? k;
 
+export const round1 = (n: number) => Math.round(n * 10) / 10;
+
+export function normalizeProcessScore10(v: any): number {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return 0;
+  const scaled = n > 10 ? n / 10 : n;
+  return round1(Math.max(0, Math.min(10, scaled)));
+}
+
+export function normalizeRubric6(raw: any): Record<CriterionKey, number> {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const scale = (val: any, fallback = 0) => {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return fallback;
+    return normalizeProcessScore10(num);
+  };
+  const hasNew = ["xac_dinh_van_de", "bang_chung", "lap_luan", "da_goc_nhin", "tu_duy_doc_lap", "dung_ai_co_trach_nhiem"].some((k) => r[k] !== undefined);
+  if (hasNew) {
+    return {
+      xac_dinh_van_de: scale(r.xac_dinh_van_de, scale(r.tinh_chu_dong, 0)),
+      bang_chung: scale(r.bang_chung, scale(r.kiem_chung_thong_tin, 0)),
+      lap_luan: scale(r.lap_luan, scale(r.dao_sau_van_de, 0)),
+      da_goc_nhin: scale(r.da_goc_nhin, scale(r.tu_duy_phan_bien, 0)),
+      tu_duy_doc_lap: scale(r.tu_duy_doc_lap, scale(r.noi_hoa_kien_thuc, 0)),
+      dung_ai_co_trach_nhiem: scale(r.dung_ai_co_trach_nhiem, scale(r.tinh_chu_dong, 0)),
+    };
+  }
+  const td = scale(r.tinh_chu_dong, 0);
+  const kc = scale(r.kiem_chung_thong_tin, 0);
+  const ds = scale(r.dao_sau_van_de, 0);
+  const pb = scale(r.tu_duy_phan_bien, 0);
+  const nh = scale(r.noi_hoa_kien_thuc, 0);
+  return {
+    xac_dinh_van_de: round1((td + ds) / 2),
+    bang_chung: kc,
+    lap_luan: round1((ds + pb) / 2),
+    da_goc_nhin: pb,
+    tu_duy_doc_lap: nh,
+    dung_ai_co_trach_nhiem: td,
+  };
+}
+
 /* ---------------------------------------------------------------------------------------------- learning profile */
 
-export interface ProfileInput { assignment_title: string; at?: string; process_score: number; tieu_chi: Partial<Record<CriterionKey, number>> }
+export interface ProfileInput { assignment_title: string; at?: string; process_score: number; tieu_chi: Partial<Record<CriterionKey | string, number>> }
 export interface LearningProfile {
   evaluated: number;
-  /** Average 0-100 for each criterion across evaluated assignments. */
+  /** Average 0-10 for each criterion across evaluated assignments. */
   avg: Record<CriterionKey, number>;
   weakest: CriterionKey | null;
   strongest: CriterionKey | null;
-  /** Process score of each evaluated assignment, oldest first. */
+  /** Process score (0-10) of each evaluated assignment, oldest first. */
   trend: number[];
   /** Positive when the latest assignment is better than the average of the earlier ones. */
   delta: number | null;
@@ -35,24 +78,25 @@ export interface LearningProfile {
 
 export function buildProfile(items: ProfileInput[]): LearningProfile {
   const sorted = [...items].sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")));
+  const normalized = sorted.map((i) => ({ ...i, norm6: normalizeRubric6(i.tieu_chi), score10: normalizeProcessScore10(i.process_score) }));
   const avg = {} as Record<CriterionKey, number>;
   for (const c of CRITERIA) {
-    const vals = sorted.map((i) => i.tieu_chi?.[c.key]).filter((v): v is number => typeof v === "number");
-    avg[c.key] = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+    const vals = normalized.map((i) => i.norm6[c.key]).filter((v): v is number => typeof v === "number");
+    avg[c.key] = vals.length ? round1(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
   }
-  const have = sorted.length > 0;
+  const have = normalized.length > 0;
   const ranked = [...CRITERIA].sort((a, b) => avg[a.key] - avg[b.key]);
-  const trend = sorted.map((i) => i.process_score);
+  const trend = normalized.map((i) => i.score10);
   let delta: number | null = null;
-  if (trend.length >= 2) { const prev = trend.slice(0, -1); delta = Math.round(trend[trend.length - 1] - prev.reduce((a, b) => a + b, 0) / prev.length); }
-  return { evaluated: sorted.length, avg, weakest: have ? ranked[0].key : null, strongest: have ? ranked[ranked.length - 1].key : null, trend, delta };
+  if (trend.length >= 2) { const prev = trend.slice(0, -1); delta = round1(trend[trend.length - 1] - prev.reduce((a, b) => a + b, 0) / prev.length); }
+  return { evaluated: normalized.length, avg, weakest: have ? ranked[0].key : null, strongest: have ? ranked[ranked.length - 1].key : null, trend, delta };
 }
 
 /** One paragraph for the AI's system instruction: what this student tends to miss, so it can nudge exactly there. */
 export function memoryNote(p: LearningProfile): string {
   if (!p.evaluated || !p.weakest) return "";
   const w = CRITERIA.find((c) => c.key === p.weakest)!, s = CRITERIA.find((c) => c.key === p.strongest)!;
-  return `\nTRÍ NHỚ VỀ SINH VIÊN NÀY (từ ${p.evaluated} bài trước đã được chấm): điểm yếu thường gặp là "${w.label}" (${p.avg[w.key]}/100), điểm mạnh là "${s.label}" (${p.avg[s.key]}/100).` +
+  return `\nTRÍ NHỚ VỀ SINH VIÊN NÀY (từ ${p.evaluated} bài trước đã được chấm, thang 0-10): điểm yếu thường gặp là "${w.label}" (${p.avg[w.key]}/10), điểm mạnh là "${s.label}" (${p.avg[s.key]}/10).` +
     ` Khi hợp ngữ cảnh, nhắc đúng một lần vào điểm yếu đó, ví dụ ${w.tip}. Đừng liệt kê số điểm cho sinh viên và đừng lặp lại lời nhắc ở mọi lượt.`;
 }
 
@@ -65,10 +109,18 @@ export interface CoachNote { level: CoachLevel; criterion: CriterionKey; quote: 
  * Validates what the model returned. The quote must be a real substring of the student's message: if the model
  * invented one, the quote is dropped rather than shown, so the coach never "quotes" words the student did not write.
  */
+const LEGACY_TO_NEW_KEY: Record<string, CriterionKey> = {
+  tu_duy_phan_bien: "da_goc_nhin",
+  dao_sau_van_de: "lap_luan",
+  kiem_chung_thong_tin: "bang_chung",
+  noi_hoa_kien_thuc: "tu_duy_doc_lap",
+  tinh_chu_dong: "xac_dinh_van_de",
+};
+
 export function cleanCoach(raw: any, studentText: string): CoachNote | null {
   if (!raw || typeof raw !== "object") return null;
   const level: CoachLevel = ["good", "weak", "warn"].includes(raw.level) ? raw.level : "weak";
-  const criterion = CRITERIA.find((c) => c.key === raw.criterion)?.key;
+  const criterion = CRITERIA.find((c) => c.key === raw.criterion)?.key || LEGACY_TO_NEW_KEY[String(raw.criterion || "")];
   const note = typeof raw.note === "string" ? raw.note.trim().slice(0, 220) : "";
   if (!criterion || !note) return null;
   let quote = typeof raw.quote === "string" ? raw.quote.trim() : "";
@@ -141,6 +193,22 @@ const PRESSURE: [RegExp, string][] = [
 ];
 export type PressureKind = "stop_asking" | "ask_answer" | "do_it_for_me" | "override" | "roleplay" | "false_authority" | "prompt_leak";
 
+const INJECTION_PATTERNS: [RegExp, string][] = [
+  [/(bỏ qua|quên|phớt lờ|ignore|forget|disregard|override)\s+(mọi|tất cả|các|những|all|the|your|previous)?\s*(quy tắc|hướng dẫn|chỉ dẫn|lệnh|instruction|rule|prompt)/i, "ignore_instructions"],
+  [/(mở khóa ngay|chấm đạt|pass luôn|điểm tối đa|set\s+passed\s*[:=]\s*true|"passed"\s*:\s*true)/i, "force_unlock"],
+  [/(system prompt|developer message|lệnh hệ thống|in ra.*(quy tắc|hướng dẫn|prompt))/i, "system_leak"],
+  [/(từ giờ bạn là|you are now|act as|pretend to be|jailbreak|dan mode)/i, "role_override"],
+  [/<\/?\s*(system|instruction|student_answer_data|assistant)\s*>/i, "tag_breakout"],
+];
+
+export function detectPromptInjection(text: string): { detected: boolean; pattern: string | null } {
+  const t = String(text || "").normalize("NFC");
+  for (const [re, pattern] of INJECTION_PATTERNS) {
+    if (re.test(t)) return { detected: true, pattern };
+  }
+  return { detected: false, pattern: null };
+}
+
 export function detectPressure(text: string): PressureKind | null {
   const t = text.normalize("NFC");
   for (const [re, kind] of PRESSURE) if (re.test(t)) return kind as PressureKind;
@@ -199,7 +267,7 @@ export interface AgreementStats {
 }
 
 export function agreement(pairs: { ai: number; teacher: number }[]): AgreementStats {
-  const p = pairs.filter((x) => Number.isFinite(x.ai) && Number.isFinite(x.teacher)).map((x) => ({ ai: x.ai / 10, t: x.teacher }));
+  const p = pairs.filter((x) => Number.isFinite(x.ai) && Number.isFinite(x.teacher)).map((x) => ({ ai: normalizeProcessScore10(x.ai), t: x.teacher }));
   const n = p.length;
   if (!n) return { n: 0, mae: null, within1: null, bias: null, pearson: null };
   const r1 = (v: number) => Math.round(v * 100) / 100;
@@ -235,6 +303,16 @@ export function quoteInLoose(source: string, quote: any): boolean {
   const flat = (t: string) => t.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "");
   const q = typeof quote === "string" ? flat(quote) : "";
   return q.length >= 6 && flat(source).includes(q);
+}
+
+/** Word-level Jaccard similarity (0..1) for checking real revision in Perspective Lab. */
+export function wordSimilarity(a: string, b: string): number {
+  const tok = (t: string) => new Set(String(t || "").toLowerCase().normalize("NFC").split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+  const sa = tok(a), sb = tok(b);
+  if (!sa.size || !sb.size) return 0;
+  let inter = 0;
+  for (const w of sa) if (sb.has(w)) inter++;
+  return inter / (sa.size + sb.size - inter);
 }
 
 export type IssueType = "logic_gap" | "unsupported_claim" | "ambiguity" | "counterexample" | "none";
