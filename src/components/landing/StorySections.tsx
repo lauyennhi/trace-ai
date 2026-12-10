@@ -3,11 +3,15 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   ArrowUp,
+  Award,
+  Bot,
   Check,
   Clock,
-  FileSpreadsheet,
+  Compass,
   FileText,
+  GraduationCap,
   KeyRound,
+  Layers,
   Lock,
   Plus,
   Scale,
@@ -97,14 +101,56 @@ const RUBRIC_CRITERIA = [
   { name: "Dùng AI có trách nhiệm", score: 9.2 },
 ] as const;
 
-const ECOSYSTEM_TOOLS = [
-  { label: "Excel .xlsx", pos: "top-4 left-4" },
-  { label: "Word .docx", pos: "top-4 right-4" },
-  { label: "PDF 1 trang", pos: "top-1/2 -translate-y-1/2 left-2" },
-  { label: "Google @edu.vn", pos: "top-1/2 -translate-y-1/2 right-2" },
-  { label: "Microsoft 365", pos: "bottom-12 left-8" },
-  { label: "VietQR Pro", pos: "bottom-12 right-8" },
-  { label: "Rubric 0–10", pos: "bottom-2 left-1/2 -translate-x-1/2" },
+const TRACE_MODULES = [
+  {
+    id: "traceflow",
+    name: "TraceFlow",
+    icon: Layers,
+    pos: "top-4 left-4",
+    desc: "Không gian bài tập 3 chặng (Think First · Co-Think · Are you sure?).",
+  },
+  {
+    id: "tracemate",
+    name: "TraceMate",
+    icon: Bot,
+    pos: "top-4 right-4",
+    desc: "Bạn đồng hành tư duy AI cá nhân hóa (MindStudio 3D & bộ nhớ dài hạn).",
+  },
+  {
+    id: "perspective-lab",
+    name: "Perspective Lab",
+    icon: Compass,
+    pos: "top-1/2 -translate-y-1/2 left-2",
+    desc: "Phòng luyện phản biện đa góc nhìn, giúp nhận diện giả định chủ quan.",
+  },
+  {
+    id: "tracescore",
+    name: "TraceScore",
+    icon: Scale,
+    pos: "top-1/2 -translate-y-1/2 right-2",
+    desc: "Rubric 6 tiêu chí (0–10) & Tín hiệu quá trình 10 giây cho giảng viên.",
+  },
+  {
+    id: "traceportfolio",
+    name: "TracePortfolio",
+    icon: Award,
+    pos: "bottom-12 left-6",
+    desc: "Hồ sơ Tư duy Chứng thực (PDF 1 trang đính kèm CV hoặc học bổng).",
+  },
+  {
+    id: "traceclass",
+    name: "TraceClass",
+    icon: GraduationCap,
+    pos: "bottom-12 right-6",
+    desc: "Quản trị lớp học & Chấm nhanh nối tiếp cho giảng viên đại học.",
+  },
+  {
+    id: "traceshield",
+    name: "TraceShield",
+    icon: ShieldCheck,
+    pos: "bottom-2 left-1/2 -translate-x-1/2",
+    desc: "Bảo vệ dữ liệu học thuật & Chống chép lách luật tự động.",
+  },
 ] as const;
 
 const AUDIENCE_ROLES = [
@@ -262,6 +308,7 @@ export const StorySections: React.FC<StorySectionsProps> = ({
   const [activeStage, setActiveStage] = useState<number>(1);
   const [coThinkChoice, setCoThinkChoice] = useState<string | null>(null);
   const [step3Approved, setStep3Approved] = useState<boolean>(false);
+  const [selectedModuleId, setSelectedModuleId] = useState<string>("tracemate");
   const [activeRoleIdx, setActiveRoleIdx] = useState<number>(0);
   const [toggles, setToggles] = useState({
     piiMask: true,
@@ -272,6 +319,8 @@ export const StorySections: React.FC<StorySectionsProps> = ({
   const [ctaEmail, setCtaEmail] = useState<string>("");
 
   const currentStage = STAGE_DEMOS[activeStage];
+  const activeModule =
+    TRACE_MODULES.find((m) => m.id === selectedModuleId) ?? TRACE_MODULES[1];
   const currentRole = AUDIENCE_ROLES[activeRoleIdx];
 
   const scrollTo = (id: string) =>
@@ -287,21 +336,21 @@ export const StorySections: React.FC<StorySectionsProps> = ({
       {/* ==================== SECTION #ve-trace: MEET TRACEEDU ==================== */}
       <section
         id="ve-trace"
-        className="bg-white border-t border-[#EAEAEF] py-24 md:py-32 scroll-mt-16"
+        className="bg-white dark:bg-[#111318] border-t border-[#EAEAEF] dark:border-[#282D38] py-24 md:py-32 scroll-mt-16 transition-colors"
       >
         <div className="max-w-[1080px] mx-auto px-5 md:px-8 space-y-24 md:space-y-32">
           {/* Sub-block A: 2-Column Split with Live Animated Blue-Tinted Chat & 30/70 Unlock */}
           <div className="grid lg:grid-cols-[0.95fr_1.05fr] gap-10 lg:gap-12 items-center">
             <motion.div {...FADE_UP} className="space-y-6">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] px-3 py-1 text-xs font-semibold text-[#004E9A]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1A73E8]" />
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 px-3 py-1 text-xs font-semibold text-[#004E9A] dark:text-[#8BB8E8]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#1A73E8] dark:bg-[#8BB8E8]" />
                   Về TraceEdu
                 </div>
-                <h2 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118]">
+                <h2 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118] dark:text-[#EAEEF5]">
                   AI đồng tư duy, không làm bài hộ.
                 </h2>
-                <p className="mt-3 text-[15px] text-[#6B7280] leading-relaxed">
+                <p className="mt-3 text-[15px] text-[#6B7280] dark:text-[#838FA4] leading-relaxed">
                   Sinh viên luôn khởi xướng ý tưởng và bảo vệ lập luận cuối cùng.
                 </p>
               </div>
@@ -317,31 +366,31 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                       onClick={() => setActiveStage(idx)}
                       className={`relative w-full text-left rounded-2xl p-4 border transition-colors cursor-pointer flex items-start gap-3.5 overflow-hidden ${
                         selected
-                          ? "border-[#1A73E8]/40"
-                          : "bg-white border-[#EAEAEF] hover:bg-[#FAFAFC]"
+                          ? "border-[#1A73E8]/40 dark:border-[#8BB8E8]/40"
+                          : "bg-white dark:bg-[#181B22] border-[#EAEAEF] dark:border-[#282D38] hover:bg-[#FAFAFC] dark:hover:bg-[#131D31]"
                       }`}
                     >
                       {selected && (
                         <motion.span
                           layoutId="stage-slide-highlight"
                           transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 bg-[#EFF6FF]/80"
+                          className="absolute inset-0 bg-[#EFF6FF]/80 dark:bg-[#8BB8E8]/12"
                         />
                       )}
                       <span
                         className={`relative z-10 w-7 h-7 rounded-lg text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 tabular-nums transition-colors ${
                           selected
-                            ? "bg-[#004E9A] text-white"
-                            : "bg-[#F3F4F6] text-[#6B7280]"
+                            ? "bg-[#004E9A] dark:bg-[#8BB8E8] dark:text-[#111318] text-white"
+                            : "bg-[#F3F4F6] dark:bg-[#1F242E] text-[#6B7280] dark:text-[#838FA4]"
                         }`}
                       >
                         {st.num}
                       </span>
                       <div className="relative z-10">
-                        <div className="text-[14.5px] font-semibold text-[#111118]">
+                        <div className="text-[14.5px] font-semibold text-[#111118] dark:text-[#EAEEF5]">
                           {st.name}
                         </div>
-                        <p className="text-xs text-[#6B7280] leading-relaxed mt-0.5">
+                        <p className="text-xs text-[#6B7280] dark:text-[#838FA4] leading-relaxed mt-0.5">
                           {st.short}
                         </p>
                       </div>
@@ -354,17 +403,17 @@ export const StorySections: React.FC<StorySectionsProps> = ({
             {/* Right: Soft Blue-Tinted Live Chat Card */}
             <motion.div
               {...FADE_UP}
-              className="rounded-3xl bg-[#EFF6FF] border border-[#DBEAFE] p-5 md:p-6"
+              className="rounded-3xl bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 p-5 md:p-6"
             >
-              <div className="rounded-2xl bg-white border border-[#E2E8F4] shadow-[0_18px_48px_-20px_rgba(0,78,154,0.18)] overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#EAEAEF] bg-[#FAFAFC] flex items-center justify-between gap-2">
+              <div className="rounded-2xl bg-white dark:bg-[#181B22] border border-[#E2E8F4] dark:border-[#282D38] shadow-[0_18px_48px_-20px_rgba(0,78,154,0.18)] overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#EAEAEF] dark:border-[#282D38] bg-[#FAFAFC] dark:bg-[#1F242E] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#1A73E8] animate-pulse" />
-                    <span className="text-xs font-semibold text-[#111118] tabular-nums">
+                    <span className="w-2 h-2 rounded-full bg-[#1A73E8] dark:bg-[#8BB8E8] animate-pulse" />
+                    <span className="text-xs font-semibold text-[#111118] dark:text-[#EAEEF5] tabular-nums">
                       {currentStage.channel}
                     </span>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] text-[11px] font-semibold text-[#004E9A]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 text-[11px] font-semibold text-[#004E9A] dark:text-[#8BB8E8]">
                     {currentStage.badge}
                   </span>
                 </div>
@@ -381,7 +430,7 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                     >
                       {/* Student message */}
                       <div className="flex justify-end">
-                        <div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#111118] text-white px-4 py-3 text-[13px] leading-relaxed">
+                        <div className="max-w-[88%] rounded-2xl rounded-br-sm bg-[#111118] dark:bg-[#1F242E] text-white px-4 py-3 text-[13px] leading-relaxed">
                           <div className="text-[10.5px] text-white/65 font-medium mb-1">
                             Sinh viên
                           </div>
@@ -391,10 +440,10 @@ export const StorySections: React.FC<StorySectionsProps> = ({
 
                       {/* TraceEdu Coach response */}
                       <div className="flex justify-start">
-                        <div className="w-full max-w-[94%] rounded-2xl rounded-bl-sm bg-[#F8FBFF] border border-[#DBEAFE] px-4 py-3.5 space-y-2.5">
+                        <div className="w-full max-w-[94%] rounded-2xl rounded-bl-sm bg-[#F8FBFF] dark:bg-[#1F242E] border border-[#DBEAFE] dark:border-[#8BB8E8]/25 px-4 py-3.5 space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#004E9A]">
-                              <Check className="w-3.5 h-3.5 text-[#1A73E8]" />
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#004E9A] dark:text-[#8BB8E8]">
+                              <Check className="w-3.5 h-3.5 text-[#1A73E8] dark:text-[#8BB8E8]" />
                               <span>{currentStage.aiStatus}</span>
                             </span>
                             <span className="inline-flex items-center gap-1">
@@ -403,13 +452,13 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                               <span className="typing-dot" />
                             </span>
                           </div>
-                          <p className="text-[13px] text-[#111118] leading-relaxed">
+                          <p className="text-[13px] text-[#111118] dark:text-[#EAEEF5] leading-relaxed">
                             {currentStage.aiMsg}
                           </p>
 
                           {/* Interactive 30%/70% Blur-Unlock Demo inside Co-Think */}
                           {activeStage === 1 && (
-                            <div className="relative rounded-xl border border-[#DBEAFE] bg-white p-3 overflow-hidden min-h-[78px] flex items-center">
+                            <div className="relative rounded-xl border border-[#DBEAFE] dark:border-[#8BB8E8]/25 bg-white dark:bg-[#181B22] p-3 overflow-hidden min-h-[78px] flex items-center">
                               <motion.div
                                 animate={{
                                   filter: coThinkChoice ? "blur(0px)" : "blur(6px)",
@@ -422,26 +471,26 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                                     : "select-none pointer-events-none space-y-1 w-full"
                                 }
                               >
-                                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#004E9A]">
+                                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#004E9A] dark:text-[#8BB8E8]">
                                   <span>Đã lồng ý bạn: {coThinkChoice ?? "Hỏi ngắn 2 phút"}</span>
                                   {coThinkChoice && (
                                     <button
                                       type="button"
                                       onClick={() => setCoThinkChoice(null)}
-                                      className="text-[#6B7280] hover:text-[#111118] underline cursor-pointer"
+                                      className="text-[#6B7280] dark:text-[#838FA4] hover:text-[#111118] dark:hover:text-white underline cursor-pointer"
                                     >
                                       Khóa lại
                                     </button>
                                   )}
                                 </div>
-                                <p className="text-xs text-[#111118] leading-relaxed">
+                                <p className="text-xs text-[#111118] dark:text-[#D5DCE8] leading-relaxed">
                                   Hỏi ngắn 2 phút ngay trước khi nộp giúp giảng viên nhận ra sinh viên tự hiểu bài mà không tốn công dò từng dòng.
                                 </p>
                               </motion.div>
 
                               {!coThinkChoice && (
-                                <div className="absolute inset-0 bg-white/80 backdrop-blur-sm p-2.5 flex flex-col items-center justify-center gap-1.5 text-center">
-                                  <span className="text-[11px] font-semibold text-[#111118]">
+                                <div className="absolute inset-0 bg-white/80 dark:bg-[#181B22]/85 backdrop-blur-sm p-2.5 flex flex-col items-center justify-center gap-1.5 text-center">
+                                  <span className="text-[11px] font-semibold text-[#111118] dark:text-[#EAEEF5]">
                                     Chọn hướng kiểm tra để mở 70% còn lại:
                                   </span>
                                   <div className="flex flex-wrap justify-center gap-1.5">
@@ -465,8 +514,8 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                     </motion.div>
                   </AnimatePresence>
 
-                  <div className="pt-3 border-t border-[#EAEAEF] flex items-center justify-between text-[11px] text-[#6B7280]">
-                    <span className="font-semibold text-[#004E9A] tabular-nums">
+                  <div className="pt-3 border-t border-[#EAEAEF] dark:border-[#282D38] flex items-center justify-between text-[11px] text-[#6B7280] dark:text-[#838FA4]">
+                    <span className="font-semibold text-[#004E9A] dark:text-[#8BB8E8] tabular-nums">
                       {currentStage.footerTag}
                     </span>
                     <span>Less Paste, More Trace.</span>
@@ -479,10 +528,10 @@ export const StorySections: React.FC<StorySectionsProps> = ({
           {/* Sub-block B: 5-Card Bento */}
           <div>
             <motion.div {...FADE_UP} className="text-center max-w-xl mx-auto mb-12">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A]">
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A] dark:text-[#8BB8E8]">
                 Không gian lớp học
               </div>
-              <h2 className="mt-3 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118]">
+              <h2 className="mt-3 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118] dark:text-[#EAEEF5]">
                 Mọi quy trình, gọn một nơi.
               </h2>
             </motion.div>
@@ -492,35 +541,39 @@ export const StorySections: React.FC<StorySectionsProps> = ({
               <motion.div
                 {...FADE_UP}
                 whileHover={HOVER_LIFT}
-                className="rounded-3xl bg-[#FAFAFC] border border-[#EAEAEF] p-6 md:p-7 flex flex-col justify-between gap-5"
+                className="rounded-3xl bg-[#FAFAFC] dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] p-6 md:p-7 flex flex-col justify-between gap-5"
               >
                 <div>
-                  <h3 className="text-lg font-semibold tracking-[-0.02em] text-[#111118]">
+                  <h3 className="text-lg font-semibold tracking-[-0.02em] text-[#111118] dark:text-[#EAEEF5]">
                     Luồng bài 3 chặng
                   </h3>
-                  <p className="text-sm text-[#6B7280] mt-1">
+                  <p className="text-sm text-[#6B7280] dark:text-[#838FA4] mt-1">
                     Theo dõi tiến trình từng sinh viên theo thời gian thực.
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#EAEAEF] divide-y divide-[#F0F0F5] overflow-hidden">
+                <div className="rounded-2xl bg-white dark:bg-[#1F242E] border border-[#EAEAEF] dark:border-[#282D38] divide-y divide-[#F0F0F5] dark:divide-[#1E293B] overflow-hidden">
                   {THREAD_INBOX.map((row) => (
                     <div
                       key={row.name}
                       className="px-4 py-3 flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-2 h-2 rounded-full bg-[#1A73E8] shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-[#1A73E8] dark:bg-[#8BB8E8] shrink-0" />
                         <div className="truncate">
-                          <span className="font-semibold text-[#111118]">{row.name}</span>
-                          <span className="text-[#6B7280] ml-2">{row.stage}</span>
+                          <span className="font-semibold text-[#111118] dark:text-[#EAEEF5]">
+                            {row.name}
+                          </span>
+                          <span className="text-[#6B7280] dark:text-[#838FA4] ml-2">
+                            {row.stage}
+                          </span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#004E9A] font-medium text-[11px] tabular-nums">
+                        <span className="px-2 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 text-[#004E9A] dark:text-[#8BB8E8] font-medium text-[11px] tabular-nums">
                           {row.status}
                         </span>
-                        <span className="text-[11px] text-[#6B7280] tabular-nums">
+                        <span className="text-[11px] text-[#6B7280] dark:text-[#838FA4] tabular-nums">
                           {row.time}
                         </span>
                       </div>
@@ -532,29 +585,31 @@ export const StorySections: React.FC<StorySectionsProps> = ({
               <motion.div
                 {...FADE_UP}
                 whileHover={HOVER_LIFT}
-                className="rounded-3xl bg-[#FAFAFC] border border-[#EAEAEF] p-6 md:p-7 flex flex-col justify-between gap-5"
+                className="rounded-3xl bg-[#FAFAFC] dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] p-6 md:p-7 flex flex-col justify-between gap-5"
               >
                 <div>
-                  <h3 className="text-lg font-semibold tracking-[-0.02em] text-[#111118]">
+                  <h3 className="text-lg font-semibold tracking-[-0.02em] text-[#111118] dark:text-[#EAEEF5]">
                     Lịch nộp &amp; Tiến độ lớp
                   </h3>
-                  <p className="text-sm text-[#6B7280] mt-1">
+                  <p className="text-sm text-[#6B7280] dark:text-[#838FA4] mt-1">
                     Nắm tỷ lệ hoàn thành cả lớp chỉ trong một ánh nhìn.
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#EAEAEF] p-4 space-y-3.5">
+                <div className="rounded-2xl bg-white dark:bg-[#1F242E] border border-[#EAEAEF] dark:border-[#282D38] p-4 space-y-3.5">
                   {TIMELINE_BARS.map((bar, idx) => (
                     <div key={bar.label} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#111118]">{bar.label}</span>
-                        <span className="text-[11px] text-[#004E9A] font-semibold tabular-nums">
+                        <span className="font-semibold text-[#111118] dark:text-[#EAEEF5]">
+                          {bar.label}
+                        </span>
+                        <span className="text-[11px] text-[#004E9A] dark:text-[#8BB8E8] font-semibold tabular-nums">
                           {bar.count} · {bar.pct}%
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#EFF6FF] overflow-hidden">
+                      <div className="h-2 rounded-full bg-[#EFF6FF] dark:bg-[#1F242E] overflow-hidden">
                         <motion.div
-                          className="h-full rounded-full bg-[#004E9A]"
+                          className="h-full rounded-full bg-[#004E9A] dark:bg-[#8BB8E8]"
                           initial={{ width: "0%" }}
                           whileInView={{ width: `${bar.pct}%` }}
                           viewport={{ once: true }}
@@ -573,45 +628,59 @@ export const StorySections: React.FC<StorySectionsProps> = ({
 
             {/* Bottom 3 Cards */}
             <div className="grid md:grid-cols-3 gap-5 mt-5">
+              {/* Card 1: TraceMate · MindStudio */}
               <motion.div
                 {...FADE_UP}
                 whileHover={HOVER_LIFT}
-                className="rounded-3xl bg-[#FAFAFC] border border-[#EAEAEF] p-6 flex flex-col justify-between gap-5"
+                className="rounded-3xl bg-[#FAFAFC] dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] p-6 flex flex-col justify-between gap-5"
               >
                 <div>
-                  <h3 className="text-base font-semibold text-[#111118]">
-                    Vở ghi &amp; Word (.docx)
+                  <h3 className="text-base font-semibold text-[#111118] dark:text-[#EAEEF5]">
+                    TraceMate · MindStudio
                   </h3>
-                  <p className="text-xs text-[#6B7280] mt-1">
-                    Giao đề Word, xuất báo cáo dấu vết .docx.
+                  <p className="text-xs text-[#6B7280] dark:text-[#838FA4] mt-1">
+                    AI đồng hành nhớ điểm yếu tư duy, tuyệt đối không làm bài hộ.
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#EFF6FF] border border-[#DBEAFE] p-4 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#004E9A]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5" />
-                      bao-cao-tu-duy.docx
+                <div className="rounded-2xl bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 p-4 flex items-center gap-3.5">
+                  {/* Mini 3D-styled TraceMate Blue Orb */}
+                  <motion.div
+                    animate={{ y: [0, -3, 0] }}
+                    transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative w-12 h-12 rounded-full shrink-0 flex items-center justify-center shadow-[0_10px_22px_-6px_rgba(0,78,154,0.55)]"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 32% 28%, #93C5FD 0%, #1A73E8 45%, #004E9A 100%)",
+                    }}
+                  >
+                    <span className="absolute top-1.5 left-2.5 w-3.5 h-2 rounded-full bg-white/55 blur-[1px]" />
+                    <span className="flex items-center gap-1.5 mt-0.5">
+                      <span className="w-1.5 h-2 rounded-full bg-white" />
+                      <span className="w-1.5 h-2 rounded-full bg-white" />
                     </span>
-                    <span className="tabular-nums">482 từ</span>
-                  </div>
-                  <div className="space-y-1.5 pt-1">
-                    <div className="h-2 w-4/5 rounded bg-[#BFDBFE]" />
-                    <div className="h-2 w-full rounded bg-white" />
-                    <div className="h-2 w-2/3 rounded bg-white" />
+                  </motion.div>
+                  <div className="min-w-0 space-y-1">
+                    <div className="text-xs font-semibold text-[#004E9A] dark:text-[#A6CBF2]">
+                      MindStudio 3D
+                    </div>
+                    <p className="text-[11px] text-[#4B5563] dark:text-[#B4BECE] leading-snug">
+                      Nhớ 6 tiêu chí 0–10 và nhắc đúng điểm cần luyện.
+                    </p>
                   </div>
                 </div>
               </motion.div>
 
+              {/* Card 2: Perspective Lab */}
               <motion.div
                 {...FADE_UP}
                 whileHover={HOVER_LIFT}
-                className="rounded-3xl bg-[#FAFAFC] border border-[#EAEAEF] p-6 flex flex-col justify-between gap-5"
+                className="rounded-3xl bg-[#FAFAFC] dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] p-6 flex flex-col justify-between gap-5"
               >
                 <div>
-                  <h3 className="text-base font-semibold text-[#111118]">
+                  <h3 className="text-base font-semibold text-[#111118] dark:text-[#EAEEF5]">
                     Perspective Lab
                   </h3>
-                  <p className="text-xs text-[#6B7280] mt-1">
+                  <p className="text-xs text-[#6B7280] dark:text-[#838FA4] mt-1">
                     Soi chiếu câu chủ quan từ góc nhìn ngược.
                   </p>
                 </div>
@@ -625,42 +694,47 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                       key={c.col}
                       className={`rounded-xl p-2.5 border text-[10.5px] ${
                         idx === 2
-                          ? "bg-[#EFF6FF] border-[#BFDBFE] text-[#004E9A]"
-                          : "bg-white border-[#EAEAEF] text-[#111118]"
+                          ? "bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 border-[#BFDBFE] dark:border-[#8BB8E8]/25 text-[#004E9A] dark:text-[#A6CBF2]"
+                          : "bg-white dark:bg-[#1F242E] border-[#EAEAEF] dark:border-[#282D38] text-[#111118] dark:text-[#EAEEF5]"
                       }`}
                     >
                       <div className="font-semibold leading-tight">{c.col}</div>
-                      <div className="text-[#6B7280] mt-1 leading-snug">{c.note}</div>
+                      <div className="text-[#6B7280] dark:text-[#838FA4] mt-1 leading-snug">
+                        {c.note}
+                      </div>
                     </div>
                   ))}
                 </div>
               </motion.div>
 
+              {/* Card 3: Rubric 0–10 · Excel & Word */}
               <motion.div
                 {...FADE_UP}
                 whileHover={HOVER_LIFT}
-                className="rounded-3xl bg-[#FAFAFC] border border-[#EAEAEF] p-6 flex flex-col justify-between gap-5"
+                className="rounded-3xl bg-[#FAFAFC] dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] p-6 flex flex-col justify-between gap-5"
               >
                 <div>
-                  <h3 className="text-base font-semibold text-[#111118]">
-                    Rubric 0–10 &amp; Excel (.xlsx)
+                  <h3 className="text-base font-semibold text-[#111118] dark:text-[#EAEEF5]">
+                    Rubric 0–10 · Excel &amp; Word
                   </h3>
-                  <p className="text-xs text-[#6B7280] mt-1">
-                    6 tiêu chí chuẩn 0–10, xuất thẳng Excel.
+                  <p className="text-xs text-[#6B7280] dark:text-[#838FA4] mt-1">
+                    6 tiêu chí chuẩn 0–10, xuất .xlsx &amp; .docx.
                   </p>
                 </div>
-                <div className="rounded-2xl bg-white border border-[#EAEAEF] p-3.5 space-y-2">
+                <div className="rounded-2xl bg-white dark:bg-[#1F242E] border border-[#EAEAEF] dark:border-[#282D38] p-3.5 space-y-2">
                   {RUBRIC_CRITERIA.map((r, idx) => (
                     <div key={r.name} className="space-y-1">
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-[#6B7280] truncate">{r.name}</span>
-                        <span className="font-semibold text-[#004E9A] tabular-nums">
+                        <span className="text-[#6B7280] dark:text-[#838FA4] truncate">
+                          {r.name}
+                        </span>
+                        <span className="font-semibold text-[#004E9A] dark:text-[#8BB8E8] tabular-nums">
                           {r.score.toFixed(1)}
                         </span>
                       </div>
-                      <div className="h-1 rounded-full bg-[#EFF6FF] overflow-hidden">
+                      <div className="h-1 rounded-full bg-[#EFF6FF] dark:bg-[#1F242E] overflow-hidden">
                         <motion.div
-                          className="h-full rounded-full bg-[#004E9A]"
+                          className="h-full rounded-full bg-[#004E9A] dark:bg-[#8BB8E8]"
                           initial={{ width: "0%" }}
                           whileInView={{ width: `${r.score * 10}%` }}
                           viewport={{ once: true }}
@@ -681,10 +755,10 @@ export const StorySections: React.FC<StorySectionsProps> = ({
           {/* Sub-block C: 3 Stacked Blue-Tinted Step Cards */}
           <div>
             <motion.div {...FADE_UP} className="text-center max-w-xl mx-auto mb-12">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A]">
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A] dark:text-[#8BB8E8]">
                 Chu trình 3 bước
               </div>
-              <h2 className="mt-3 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118]">
+              <h2 className="mt-3 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118] dark:text-[#EAEEF5]">
                 Từ ý niệm đầu đến bài nộp.
               </h2>
             </motion.div>
@@ -693,35 +767,37 @@ export const StorySections: React.FC<StorySectionsProps> = ({
               {/* Step 01 */}
               <motion.div
                 {...FADE_UP}
-                className="rounded-3xl bg-[#EFF6FF] border border-[#DBEAFE] p-6 md:p-8 grid md:grid-cols-[1.05fr_0.95fr] gap-6 items-center"
+                className="rounded-3xl bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 p-6 md:p-8 grid md:grid-cols-[1.05fr_0.95fr] gap-6 items-center"
               >
                 <div className="space-y-2">
-                  <span className="inline-flex px-2.5 py-0.5 rounded-full bg-white border border-[#DBEAFE] text-xs font-bold text-[#004E9A] tabular-nums">
+                  <span className="inline-flex px-2.5 py-0.5 rounded-full bg-white dark:bg-[#181B22] border border-[#DBEAFE] dark:border-[#8BB8E8]/25 text-xs font-bold text-[#004E9A] dark:text-[#8BB8E8] tabular-nums">
                     01
                   </span>
-                  <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.025em] text-[#111118]">
+                  <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.025em] text-[#111118] dark:text-[#EAEEF5]">
                     Phác thảo độc lập (Think First)
                   </h3>
-                  <p className="text-sm text-[#4B5563]">
+                  <p className="text-sm text-[#4B5563] dark:text-[#B4BECE]">
                     Khóa AI cho tới khi sinh viên xác lập luận điểm gốc.
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#DBEAFE] p-5 shadow-[0_12px_32px_-16px_rgba(0,78,154,0.14)] space-y-3">
+                <div className="rounded-2xl bg-white dark:bg-[#181B22] border border-[#DBEAFE] dark:border-[#282D38] p-5 shadow-[0_12px_32px_-16px_rgba(0,78,154,0.14)] space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#111118]">Nháp Think First</span>
-                    <span className="text-[11px] text-[#004E9A] font-semibold tabular-nums">
+                    <span className="font-semibold text-[#111118] dark:text-[#EAEEF5]">
+                      Nháp Think First
+                    </span>
+                    <span className="text-[11px] text-[#004E9A] dark:text-[#8BB8E8] font-semibold tabular-nums">
                       100% Bạn
                     </span>
                   </div>
-                  <p className="text-xs text-[#6B7280] leading-relaxed bg-[#FAFAFC] border border-[#EAEAEF] rounded-xl p-3">
+                  <p className="text-xs text-[#6B7280] dark:text-[#B4BECE] leading-relaxed bg-[#FAFAFC] dark:bg-[#1F242E] border border-[#EAEAEF] dark:border-[#282D38] rounded-xl p-3">
                     “Cấm AI không giúp sinh viên giỏi hơn; quan trọng là giữ lại dấu vết quá trình tự suy nghĩ.”
                   </p>
                   <div className="flex justify-end">
                     <button
                       type="button"
                       onClick={() => onRegister("student")}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#111118] hover:bg-[#004E9A] text-white text-xs font-medium px-4 py-2 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#111118] dark:bg-[#8BB8E8] dark:text-[#111318] hover:bg-[#004E9A] dark:hover:bg-[#A6CBF2] text-white text-xs font-medium px-4 py-2 transition-colors cursor-pointer"
                     >
                       <span>Mở Co-Think</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -733,21 +809,21 @@ export const StorySections: React.FC<StorySectionsProps> = ({
               {/* Step 02 */}
               <motion.div
                 {...FADE_UP}
-                className="rounded-3xl bg-[#F0F7FF] border border-[#DBEAFE] p-6 md:p-8 grid md:grid-cols-[1.05fr_0.95fr] gap-6 items-center"
+                className="rounded-3xl bg-[#F0F7FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 p-6 md:p-8 grid md:grid-cols-[1.05fr_0.95fr] gap-6 items-center"
               >
                 <div className="space-y-2">
-                  <span className="inline-flex px-2.5 py-0.5 rounded-full bg-white border border-[#DBEAFE] text-xs font-bold text-[#004E9A] tabular-nums">
+                  <span className="inline-flex px-2.5 py-0.5 rounded-full bg-white dark:bg-[#181B22] border border-[#DBEAFE] dark:border-[#8BB8E8]/25 text-xs font-bold text-[#004E9A] dark:text-[#8BB8E8] tabular-nums">
                     02
                   </span>
-                  <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.025em] text-[#111118]">
+                  <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.025em] text-[#111118] dark:text-[#EAEEF5]">
                     Mở khóa 70% theo câu hỏi (Co-Think)
                   </h3>
-                  <p className="text-sm text-[#4B5563]">
+                  <p className="text-sm text-[#4B5563] dark:text-[#B4BECE]">
                     Gợi mở 30%, chỉ mở 70% khi sinh viên đóng góp lý lẽ.
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#DBEAFE] p-5 shadow-[0_12px_32px_-16px_rgba(0,78,154,0.14)] space-y-2.5">
+                <div className="rounded-2xl bg-white dark:bg-[#181B22] border border-[#DBEAFE] dark:border-[#282D38] p-5 shadow-[0_12px_32px_-16px_rgba(0,78,154,0.14)] space-y-2.5">
                   {[
                     { done: true, text: "30% gợi mở khung lập luận" },
                     { done: true, text: "Lồng ý sinh viên vào phần 70%" },
@@ -755,19 +831,19 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                   ].map((item) => (
                     <div
                       key={item.text}
-                      className="flex items-center justify-between gap-2 rounded-xl bg-[#FAFAFC] border border-[#EAEAEF] px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-xl bg-[#FAFAFC] dark:bg-[#1F242E] border border-[#EAEAEF] dark:border-[#282D38] px-3.5 py-2.5 text-xs"
                     >
-                      <span className="flex items-center gap-2 text-[#111118] font-medium">
+                      <span className="flex items-center gap-2 text-[#111118] dark:text-[#EAEEF5] font-medium">
                         {item.done ? (
-                          <span className="w-4 h-4 rounded-full bg-[#004E9A] text-white flex items-center justify-center shrink-0">
+                          <span className="w-4 h-4 rounded-full bg-[#004E9A] dark:bg-[#8BB8E8] dark:text-[#111318] text-white flex items-center justify-center shrink-0">
                             <Check className="w-2.5 h-2.5" strokeWidth={2.5} />
                           </span>
                         ) : (
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#1A73E8] ml-0.5 shrink-0" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#1A73E8] dark:bg-[#8BB8E8] ml-0.5 shrink-0" />
                         )}
                         {item.text}
                       </span>
-                      <span className="text-[10.5px] font-semibold text-[#004E9A]">
+                      <span className="text-[10.5px] font-semibold text-[#004E9A] dark:text-[#8BB8E8]">
                         {item.done ? "Đạt" : "Đang bật"}
                       </span>
                     </div>
@@ -778,31 +854,31 @@ export const StorySections: React.FC<StorySectionsProps> = ({
               {/* Step 03 */}
               <motion.div
                 {...FADE_UP}
-                className="rounded-3xl bg-[#E8F2FF] border border-[#BFDBFE] p-6 md:p-8 grid md:grid-cols-[1.05fr_0.95fr] gap-6 items-center"
+                className="rounded-3xl bg-[#E8F2FF] dark:bg-[#8BB8E8]/12 border border-[#BFDBFE] dark:border-[#8BB8E8]/25 p-6 md:p-8 grid md:grid-cols-[1.05fr_0.95fr] gap-6 items-center"
               >
                 <div className="space-y-2">
-                  <span className="inline-flex px-2.5 py-0.5 rounded-full bg-white border border-[#BFDBFE] text-xs font-bold text-[#004E9A] tabular-nums">
+                  <span className="inline-flex px-2.5 py-0.5 rounded-full bg-white dark:bg-[#181B22] border border-[#BFDBFE] dark:border-[#8BB8E8]/25 text-xs font-bold text-[#004E9A] dark:text-[#8BB8E8] tabular-nums">
                     03
                   </span>
-                  <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.025em] text-[#111118]">
+                  <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.025em] text-[#111118] dark:text-[#EAEEF5]">
                     Đối chất 120s &amp; chấm 0–10 (Are you sure?)
                   </h3>
-                  <p className="text-sm text-[#4B5563]">
+                  <p className="text-sm text-[#4B5563] dark:text-[#B4BECE]">
                     Xác thực quyền tác giả tư duy và chốt điểm Rubric 6 tiêu chí.
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-[#BFDBFE] p-5 shadow-[0_12px_32px_-16px_rgba(0,78,154,0.16)] space-y-3.5">
+                <div className="rounded-2xl bg-white dark:bg-[#181B22] border border-[#BFDBFE] dark:border-[#282D38] p-5 shadow-[0_12px_32px_-16px_rgba(0,78,154,0.16)] space-y-3.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#111118]">
-                      <Clock className="w-3.5 h-3.5 text-[#004E9A]" />
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#111118] dark:text-[#EAEEF5]">
+                      <Clock className="w-3.5 h-3.5 text-[#004E9A] dark:text-[#8BB8E8]" />
                       Are you sure? · 3/3 đạt
                     </span>
-                    <span className="font-bold text-[#004E9A] tabular-nums">
+                    <span className="font-bold text-[#004E9A] dark:text-[#8BB8E8] tabular-nums">
                       9.1 / 10
                     </span>
                   </div>
-                  <p className="text-xs text-[#6B7280]">
+                  <p className="text-xs text-[#6B7280] dark:text-[#838FA4]">
                     Bảo vệ rõ ví dụ lớp 80 sinh viên và cách kiểm tra nhanh 2 phút.
                   </p>
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -811,8 +887,8 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                       onClick={() => setStep3Approved((prev) => !prev)}
                       className={`inline-flex items-center gap-1.5 rounded-full text-xs font-semibold px-4 py-2 transition-colors cursor-pointer ${
                         step3Approved
-                          ? "bg-[#EFF6FF] text-[#004E9A] border border-[#BFDBFE]"
-                          : "bg-[#004E9A] hover:bg-[#1A73E8] text-white"
+                          ? "bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 text-[#004E9A] dark:text-[#A6CBF2] border border-[#BFDBFE] dark:border-[#8BB8E8]/25"
+                          : "bg-[#004E9A] dark:bg-[#8BB8E8] dark:text-[#111318] hover:bg-[#1A73E8] dark:hover:bg-[#A6CBF2] text-white"
                       }`}
                     >
                       {step3Approved ? (
@@ -824,7 +900,7 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                         <span>Duyệt điểm 9.1</span>
                       )}
                     </button>
-                    <span className="text-[11px] text-[#6B7280]">
+                    <span className="text-[11px] text-[#6B7280] dark:text-[#838FA4]">
                       Giảng viên chốt cuối
                     </span>
                   </div>
@@ -835,77 +911,111 @@ export const StorySections: React.FC<StorySectionsProps> = ({
         </div>
       </section>
 
-      {/* ==================== SECTION #ve-chung-toi: ECOSYSTEM, ROLES, SECURITY & PRICING ==================== */}
+      {/* ==================== SECTION #ve-chung-toi: 7-MODULE ECOSYSTEM, ROLES, SECURITY & PRICING ==================== */}
       <section
         id="ve-chung-toi"
-        className="bg-[#FAFAFC] border-t border-[#EAEAEF] py-24 md:py-32 scroll-mt-16"
+        className="bg-[#FAFAFC] dark:bg-[#14171E] border-t border-[#EAEAEF] dark:border-[#282D38] py-24 md:py-32 scroll-mt-16 transition-colors"
       >
         <div className="max-w-[1080px] mx-auto px-5 md:px-8 space-y-24 md:space-y-32">
-          {/* Sub-block A: Hub-and-Spoke Ecosystem */}
-          <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-10 items-center">
+          {/* Sub-block A: TraceEdu 7-Module Cognitive Ecosystem Hub */}
+          <div className="grid lg:grid-cols-[0.88fr_1.12fr] gap-10 items-center">
             <motion.div {...FADE_UP} className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] px-3 py-1 text-xs font-semibold text-[#004E9A]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1A73E8]" />
-                Về chúng tôi
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 px-3 py-1 text-xs font-semibold text-[#004E9A] dark:text-[#8BB8E8]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1A73E8] dark:bg-[#8BB8E8]" />
+                Hệ sinh thái TraceEdu
               </div>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118]">
-                Hòa vào công cụ dùng mỗi ngày.
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118] dark:text-[#EAEEF5]">
+                Một hệ sinh thái trọn vẹn cho tư duy.
               </h2>
-              <p className="text-[15px] text-[#6B7280] leading-relaxed">
-                Nhập lớp Excel, giao đề Word và xuất điểm 0–10 ngay lập tức.
+              <p className="text-[15px] text-[#6B7280] dark:text-[#838FA4] leading-relaxed">
+                7 mảnh ghép xoay quanh Trace — từ bạn đồng hành AI cá nhân đến hồ sơ năng lực.
               </p>
               <button
                 type="button"
                 onClick={onOpenSchoolModal}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#004E9A] hover:text-[#1A73E8] transition-colors pt-1 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#004E9A] dark:text-[#8BB8E8] hover:text-[#1A73E8] transition-colors pt-1 cursor-pointer"
               >
                 <span>Tìm hiểu mô hình triển khai</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </motion.div>
 
-            {/* Right: Soft Dotted Hub-and-Spoke Canvas with animated dashed pulse ring */}
-            <motion.div
-              {...FADE_UP}
-              style={{
-                backgroundImage: "radial-gradient(#CBD5E1 1px, transparent 1px)",
-                backgroundSize: "20px 20px",
-              }}
-              className="relative h-[300px] sm:h-[320px] rounded-3xl bg-white border border-[#EAEAEF] overflow-hidden flex items-center justify-center"
-            >
-              {/* Animated dashed pulse ring */}
-              <motion.div
-                animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.95, 0.55] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                className="w-48 h-48 rounded-full border border-dashed border-[#93C5FD]"
-              />
+            {/* Right: Interactive 7-Module Orbiting Hub + Spotlight Card */}
+            <motion.div {...FADE_UP} className="space-y-3">
+              <div className="relative h-[310px] sm:h-[330px] rounded-3xl bg-white dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] dot-grid overflow-hidden flex items-center justify-center">
+                {/* Animated dashed pulse ring */}
+                <motion.div
+                  animate={{ scale: [1, 1.07, 1], opacity: [0.55, 0.95, 0.55] }}
+                  transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+                  className="w-48 h-48 rounded-full border border-dashed border-[#93C5FD] dark:border-[#8BB8E8]/30"
+                />
 
-              {/* Central TraceEdu Blue Hub with official TraceLogo tone="dark" */}
-              <div className="absolute z-10 px-5 py-4 rounded-2xl bg-[#004E9A] shadow-[0_18px_40px_-12px_rgba(0,78,154,0.45)] flex items-center justify-center">
-                <TraceLogo tone="dark" className="h-4 w-auto" />
+                {/* Central TraceEdu Blue Hub */}
+                <div className="absolute z-10 px-5 py-4 rounded-2xl bg-[#004E9A] dark:bg-[#1F2736] dark:border dark:border-[#8BB8E8]/30 shadow-[0_18px_40px_-12px_rgba(0,78,154,0.55)] dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)] flex items-center justify-center">
+                  <TraceLogo tone="dark" className="h-4 w-auto" />
+                </div>
+
+                {/* 7 Interactive Orbiting TraceEdu Sub-Product Pills */}
+                {TRACE_MODULES.map((mod, idx) => {
+                  const Icon = mod.icon;
+                  const active = mod.id === activeModule.id;
+                  return (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      onClick={() => setSelectedModuleId(mod.id)}
+                      onMouseEnter={() => setSelectedModuleId(mod.id)}
+                      style={{ animationDelay: `${idx * 0.42}s` }}
+                      className={`absolute ${mod.pos} z-20 bob-slow rounded-xl px-3 py-2 flex items-center gap-1.5 text-xs font-semibold border transition-all cursor-pointer ${
+                        active
+                          ? "bg-[#EFF6FF] dark:bg-[#8BB8E8]/15 border-[#1A73E8] dark:border-[#8BB8E8] text-[#004E9A] dark:text-white ring-2 ring-[#1A73E8]/25 shadow-[0_10px_28px_-10px_rgba(0,78,154,0.35)]"
+                          : "bg-white dark:bg-[#1F242E] border-[#EAEAEF] dark:border-[#282D38] text-[#111118] dark:text-[#D5DCE8] hover:border-[#1A73E8]/60 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)]"
+                      }`}
+                    >
+                      <Icon
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          active
+                            ? "text-[#004E9A] dark:text-[#A6CBF2]"
+                            : "text-[#004E9A] dark:text-[#8BB8E8]"
+                        }`}
+                      />
+                      <span>{mod.name}</span>
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Floating White Tool Tiles */}
-              {ECOSYSTEM_TOOLS.map((tool, idx) => (
-                <div
-                  key={tool.label}
-                  style={{ animationDelay: `${idx * 0.45}s` }}
-                  className={`absolute ${tool.pos} bob-slow rounded-xl bg-white border border-[#EAEAEF] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] px-3 py-2 flex items-center gap-1.5 text-xs font-semibold text-[#111118]`}
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#004E9A] shrink-0" />
-                  <span>{tool.label}</span>
-                </div>
-              ))}
+              {/* Crisp 1-line Interactive Spotlight Description */}
+              <div className="rounded-2xl bg-white dark:bg-[#181B22] border border-[#DBEAFE] dark:border-[#8BB8E8]/25 px-4 py-3 min-h-[54px] flex items-center">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeModule.id}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    className="flex flex-wrap items-center gap-2 text-xs"
+                  >
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 text-[#004E9A] dark:text-[#A6CBF2] font-semibold shrink-0">
+                      <activeModule.icon className="w-3.5 h-3.5" />
+                      {activeModule.name}
+                    </span>
+                    <span className="text-[#111118] dark:text-[#D5DCE8]">
+                      {activeModule.desc}
+                    </span>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </motion.div>
           </div>
 
           {/* Sub-block B: Audience Role Switcher */}
           <div>
             <motion.div {...FADE_UP} className="max-w-xl mb-10">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A]">
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A] dark:text-[#8BB8E8]">
                 Đa vai trò Đại học
               </div>
-              <h2 className="mt-2.5 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118]">
+              <h2 className="mt-2.5 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118] dark:text-[#EAEEF5]">
                 Thiết kế cho từng vai trò.
               </h2>
             </motion.div>
@@ -921,33 +1031,37 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                       onClick={() => setActiveRoleIdx(idx)}
                       className={`relative w-full text-left rounded-2xl p-4 border transition-all cursor-pointer ${
                         active
-                          ? "bg-white border-[#1A73E8]/40 shadow-[0_10px_28px_-14px_rgba(0,78,154,0.16)]"
-                          : "bg-transparent border-transparent hover:bg-white/70 hover:border-[#EAEAEF]"
+                          ? "bg-white dark:bg-[#181B22] border-[#1A73E8]/40 dark:border-[#8BB8E8]/40 shadow-[0_10px_28px_-14px_rgba(0,78,154,0.16)]"
+                          : "bg-transparent border-transparent hover:bg-white/70 dark:hover:bg-[#181B22]/70 hover:border-[#EAEAEF] dark:hover:border-[#1E293B]"
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="tandem-role-indicator"
                           transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                          className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-[#004E9A]"
+                          className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-[#004E9A] dark:bg-[#8BB8E8]"
                         />
                       )}
                       <div className="pl-2">
                         <div
                           className={`text-[15px] font-semibold ${
-                            active ? "text-[#004E9A]" : "text-[#111118]"
+                            active
+                              ? "text-[#004E9A] dark:text-[#8BB8E8]"
+                              : "text-[#111118] dark:text-[#EAEEF5]"
                           }`}
                         >
                           {role.label}
                         </div>
-                        <p className="text-xs text-[#6B7280] mt-0.5">{role.desc}</p>
+                        <p className="text-xs text-[#6B7280] dark:text-[#838FA4] mt-0.5">
+                          {role.desc}
+                        </p>
                       </div>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="rounded-3xl bg-white border border-[#EAEAEF] shadow-[0_16px_44px_-20px_rgba(15,23,42,0.08)] p-6 md:p-8 flex flex-col justify-between">
+              <div className="rounded-3xl bg-white dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] shadow-[0_16px_44px_-20px_rgba(15,23,42,0.08)] p-6 md:p-8 flex flex-col justify-between">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentRole.id}
@@ -957,38 +1071,40 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                     transition={{ duration: 0.24, ease: "easeOut" }}
                     className="space-y-6"
                   >
-                    <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#EAEAEF]">
+                    <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[#EAEAEF] dark:border-[#282D38]">
                       <div>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#004E9A] text-xs font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 text-[#004E9A] dark:text-[#8BB8E8] text-xs font-semibold">
                           <UserCheck className="w-3.5 h-3.5" />
                           {currentRole.label}
                         </span>
-                        <div className="mt-3 text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-[#111118] tabular-nums">
+                        <div className="mt-3 text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-[#111118] dark:text-[#EAEEF5] tabular-nums">
                           {currentRole.metric}
                         </div>
-                        <div className="text-sm text-[#6B7280] mt-1">
+                        <div className="text-sm text-[#6B7280] dark:text-[#838FA4] mt-1">
                           {currentRole.metricSub}
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#004E9A] bg-[#F0F7FF] border border-[#DBEAFE] px-3 py-1.5 rounded-full">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#004E9A] dark:text-[#8BB8E8] bg-[#F0F7FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 px-3 py-1.5 rounded-full">
                         <Scale className="w-3.5 h-3.5" />
                         Rubric 0–10
                       </span>
                     </div>
 
                     <div className="space-y-2.5">
-                      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6B7280]">
+                      <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6B7280] dark:text-[#838FA4]">
                         Nhật ký trực tiếp
                       </div>
                       {currentRole.logs.map((log) => (
                         <div
                           key={log.time + log.text}
-                          className="rounded-xl bg-[#FAFAFC] border border-[#EAEAEF] px-4 py-3 flex items-start gap-3 text-xs"
+                          className="rounded-xl bg-[#FAFAFC] dark:bg-[#1F242E] border border-[#EAEAEF] dark:border-[#282D38] px-4 py-3 flex items-start gap-3 text-xs"
                         >
-                          <span className="font-semibold text-[#004E9A] tabular-nums shrink-0">
+                          <span className="font-semibold text-[#004E9A] dark:text-[#8BB8E8] tabular-nums shrink-0">
                             {log.time}
                           </span>
-                          <span className="text-[#111118]">{log.text}</span>
+                          <span className="text-[#111118] dark:text-[#D5DCE8]">
+                            {log.text}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -1005,10 +1121,10 @@ export const StorySections: React.FC<StorySectionsProps> = ({
               className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8"
             >
               <div>
-                <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A]">
+                <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A] dark:text-[#8BB8E8]">
                   Bảo mật học thuật
                 </div>
-                <h2 className="mt-2.5 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118]">
+                <h2 className="mt-2.5 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118] dark:text-[#EAEEF5]">
                   An toàn chuẩn dữ liệu trường học.
                 </h2>
               </div>
@@ -1018,7 +1134,7 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                   e.preventDefault();
                   navigateTo("/privacy-academic");
                 }}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#004E9A] hover:text-[#1A73E8] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#004E9A] dark:text-[#8BB8E8] hover:text-[#1A73E8] transition-colors cursor-pointer"
               >
                 <span>Cam kết Bảo mật &amp; DPA</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1026,9 +1142,9 @@ export const StorySections: React.FC<StorySectionsProps> = ({
             </motion.div>
 
             {/* Permission Toggle Strip */}
-            <div className="rounded-2xl bg-white border border-[#EAEAEF] px-5 py-4 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5 text-sm font-semibold text-[#111118]">
-                <ShieldCheck className="w-4 h-4 text-[#004E9A]" />
+            <div className="rounded-2xl bg-white dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] px-5 py-4 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-[#111118] dark:text-[#EAEEF5]">
+                <ShieldCheck className="w-4 h-4 text-[#004E9A] dark:text-[#8BB8E8]" />
                 <span>Quyền riêng tư &amp; Minh bạch</span>
               </div>
 
@@ -1051,12 +1167,14 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                           [item.key]: !prev[item.key],
                         }))
                       }
-                      className="inline-flex items-center gap-2 text-xs font-medium text-[#111118] cursor-pointer"
+                      className="inline-flex items-center gap-2 text-xs font-medium text-[#111118] dark:text-[#D5DCE8] cursor-pointer"
                     >
                       <span>{item.label}</span>
                       <span
                         className={`w-9 h-5 rounded-full p-0.5 transition-colors flex items-center ${
-                          active ? "bg-[#004E9A]" : "bg-[#D1D5DB]"
+                          active
+                            ? "bg-[#004E9A] dark:bg-[#8BB8E8]"
+                            : "bg-[#D1D5DB] dark:bg-[#323846]"
                         }`}
                       >
                         <span
@@ -1079,15 +1197,15 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                   <motion.div
                     key={card.title}
                     whileHover={HOVER_LIFT}
-                    className="rounded-2xl bg-white border border-[#EAEAEF] p-6 space-y-2.5"
+                    className="rounded-2xl bg-white dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] p-6 space-y-2.5"
                   >
-                    <span className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#004E9A] flex items-center justify-center">
+                    <span className="w-9 h-9 rounded-xl bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 text-[#004E9A] dark:text-[#8BB8E8] flex items-center justify-center">
                       <Icon className="w-4 h-4" strokeWidth={1.75} />
                     </span>
-                    <h3 className="text-[15px] font-semibold text-[#111118]">
+                    <h3 className="text-[15px] font-semibold text-[#111118] dark:text-[#EAEEF5]">
                       {card.title}
                     </h3>
-                    <p className="text-xs text-[#6B7280] leading-relaxed">
+                    <p className="text-xs text-[#6B7280] dark:text-[#838FA4] leading-relaxed">
                       {card.desc}
                     </p>
                   </motion.div>
@@ -1102,16 +1220,16 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                   <motion.div
                     key={card.title}
                     whileHover={HOVER_LIFT}
-                    className="rounded-2xl bg-white border border-[#EAEAEF] p-6 flex items-start gap-4"
+                    className="rounded-2xl bg-white dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] p-6 flex items-start gap-4"
                   >
-                    <span className="w-9 h-9 rounded-xl bg-[#EFF6FF] text-[#004E9A] flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-9 h-9 rounded-xl bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 text-[#004E9A] dark:text-[#8BB8E8] flex items-center justify-center shrink-0 mt-0.5">
                       <Icon className="w-4 h-4" strokeWidth={1.75} />
                     </span>
                     <div>
-                      <h3 className="text-[15px] font-semibold text-[#111118]">
+                      <h3 className="text-[15px] font-semibold text-[#111118] dark:text-[#EAEEF5]">
                         {card.title}
                       </h3>
-                      <p className="text-xs text-[#6B7280] leading-relaxed mt-1">
+                      <p className="text-xs text-[#6B7280] dark:text-[#838FA4] leading-relaxed mt-1">
                         {card.desc}
                       </p>
                     </div>
@@ -1121,13 +1239,13 @@ export const StorySections: React.FC<StorySectionsProps> = ({
             </div>
           </div>
 
-          {/* Sub-block D: Compact 3-Card Pricing (max 3 short bullets per tier) */}
+          {/* Sub-block D: Compact 3-Card Pricing */}
           <div id="pricing" className="scroll-mt-20">
             <motion.div {...FADE_UP} className="text-center max-w-xl mx-auto mb-10">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A]">
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#004E9A] dark:text-[#8BB8E8]">
                 Mô hình triển khai
               </div>
-              <h2 className="mt-2.5 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118]">
+              <h2 className="mt-2.5 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118] dark:text-[#EAEEF5]">
                 Miễn phí bắt đầu, mở rộng gọn nhẹ.
               </h2>
             </motion.div>
@@ -1140,33 +1258,37 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                   whileHover={HOVER_LIFT}
                   className={`rounded-3xl p-6 md:p-7 flex flex-col justify-between gap-6 border ${
                     tier.featured
-                      ? "bg-[#EFF6FF]/60 border-[#1A73E8]/50 shadow-[0_14px_38px_-16px_rgba(0,78,154,0.2)]"
-                      : "bg-white border-[#EAEAEF]"
+                      ? "bg-[#EFF6FF]/60 dark:bg-[#8BB8E8]/12 border-[#1A73E8]/50 dark:border-[#8BB8E8]/40 shadow-[0_14px_38px_-16px_rgba(0,78,154,0.2)]"
+                      : "bg-white dark:bg-[#181B22] border-[#EAEAEF] dark:border-[#282D38]"
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#111118]">
+                      <span className="text-sm font-semibold text-[#111118] dark:text-[#EAEEF5]">
                         {tier.name}
                       </span>
                       {tier.featured && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#004E9A] text-white text-[10.5px] font-semibold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#004E9A] dark:bg-[#8BB8E8] dark:text-[#111318] text-white text-[10.5px] font-semibold">
                           Phổ biến
                         </span>
                       )}
                     </div>
                     <div className="mt-4 flex items-baseline gap-1">
-                      <span className="text-3xl font-semibold tracking-[-0.03em] text-[#111118] tabular-nums">
+                      <span className="text-3xl font-semibold tracking-[-0.03em] text-[#111118] dark:text-[#EAEEF5] tabular-nums">
                         {tier.price}
                       </span>
-                      <span className="text-xs text-[#6B7280]">{tier.unit}</span>
+                      <span className="text-xs text-[#6B7280] dark:text-[#838FA4]">
+                        {tier.unit}
+                      </span>
                     </div>
-                    <p className="text-xs text-[#6B7280] mt-2">{tier.sub}</p>
+                    <p className="text-xs text-[#6B7280] dark:text-[#838FA4] mt-2">
+                      {tier.sub}
+                    </p>
 
-                    <ul className="mt-5 pt-5 border-t border-[#EAEAEF] space-y-2.5 text-xs text-[#111118]">
+                    <ul className="mt-5 pt-5 border-t border-[#EAEAEF] dark:border-[#282D38] space-y-2.5 text-xs text-[#111118] dark:text-[#D5DCE8]">
                       {tier.bullets.map((b) => (
                         <li key={b} className="flex items-center gap-2">
-                          <Check className="w-3.5 h-3.5 text-[#004E9A] shrink-0" />
+                          <Check className="w-3.5 h-3.5 text-[#004E9A] dark:text-[#8BB8E8] shrink-0" />
                           <span>{b}</span>
                         </li>
                       ))}
@@ -1182,8 +1304,8 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                     }
                     className={`w-full rounded-full py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                       tier.featured
-                        ? "bg-[#004E9A] hover:bg-[#1A73E8] text-white"
-                        : "bg-[#111118] hover:bg-[#004E9A] text-white"
+                        ? "bg-[#004E9A] dark:bg-[#8BB8E8] dark:text-[#111318] hover:bg-[#1A73E8] dark:hover:bg-[#A6CBF2] text-white"
+                        : "bg-[#111118] dark:bg-[#1F242E] hover:bg-[#004E9A] dark:hover:bg-[#8BB8E8] dark:hover:text-[#111318] text-white"
                     }`}
                   >
                     {tier.cta}
@@ -1198,15 +1320,15 @@ export const StorySections: React.FC<StorySectionsProps> = ({
       {/* ==================== SECTION #faq: CLEAN MINIMAL FAQ ACCORDIONS ==================== */}
       <section
         id="faq"
-        className="bg-white border-t border-[#EAEAEF] py-24 md:py-32 scroll-mt-16"
+        className="bg-white dark:bg-[#111318] border-t border-[#EAEAEF] dark:border-[#282D38] py-24 md:py-32 scroll-mt-16 transition-colors"
       >
         <div className="max-w-[780px] mx-auto px-5 md:px-8">
           <motion.div {...FADE_UP} className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] border border-[#DBEAFE] px-3 py-1 text-xs font-semibold text-[#004E9A]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1A73E8]" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 px-3 py-1 text-xs font-semibold text-[#004E9A] dark:text-[#8BB8E8]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1A73E8] dark:bg-[#8BB8E8]" />
               FAQ
             </div>
-            <h2 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118]">
+            <h2 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-[-0.035em] leading-[1.1] text-[#111118] dark:text-[#EAEEF5]">
               Câu hỏi thường gặp.
             </h2>
           </motion.div>
@@ -1217,7 +1339,7 @@ export const StorySections: React.FC<StorySectionsProps> = ({
               return (
                 <div
                   key={item.num}
-                  className="rounded-2xl bg-white border border-[#EAEAEF] transition-colors hover:border-[#BFDBFE]"
+                  className="rounded-2xl bg-white dark:bg-[#181B22] border border-[#EAEAEF] dark:border-[#282D38] transition-colors hover:border-[#BFDBFE] dark:hover:border-[#1E3A8A]"
                 >
                   <button
                     type="button"
@@ -1226,17 +1348,17 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                     className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-4">
-                      <span className="w-7 h-7 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] text-xs font-semibold text-[#004E9A] flex items-center justify-center shrink-0 tabular-nums">
+                      <span className="w-7 h-7 rounded-lg bg-[#EFF6FF] dark:bg-[#8BB8E8]/12 border border-[#DBEAFE] dark:border-[#8BB8E8]/25 text-xs font-semibold text-[#004E9A] dark:text-[#8BB8E8] flex items-center justify-center shrink-0 tabular-nums">
                         {item.num}
                       </span>
-                      <span className="text-[15px] font-semibold tracking-[-0.015em] text-[#111118]">
+                      <span className="text-[15px] font-semibold tracking-[-0.015em] text-[#111118] dark:text-[#EAEEF5]">
                         {item.q}
                       </span>
                     </div>
                     <motion.span
                       animate={{ rotate: isOpen ? 45 : 0 }}
                       transition={{ duration: 0.22, ease: "easeOut" }}
-                      className="w-8 h-8 rounded-xl border border-[#EAEAEF] bg-[#FAFAFC] text-[#111118] flex items-center justify-center shrink-0"
+                      className="w-8 h-8 rounded-xl border border-[#EAEAEF] dark:border-[#282D38] bg-[#FAFAFC] dark:bg-[#1F242E] text-[#111118] dark:text-[#D5DCE8] flex items-center justify-center shrink-0"
                     >
                       <Plus className="w-4 h-4" strokeWidth={1.75} />
                     </motion.span>
@@ -1252,7 +1374,7 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
-                        <p className="px-6 pb-5 pl-[4.25rem] text-sm text-[#6B7280] leading-relaxed">
+                        <p className="px-6 pb-5 pl-[4.25rem] text-sm text-[#6B7280] dark:text-[#838FA4] leading-relaxed">
                           {item.a}
                         </p>
                       </motion.div>
@@ -1268,26 +1390,26 @@ export const StorySections: React.FC<StorySectionsProps> = ({
       {/* ==================== SECTION #lien-he: DARK-BLUE CTA BANNER + WATERMARK FOOTER ==================== */}
       <footer
         id="lien-he"
-        className="bg-white border-t border-[#EAEAEF] pt-20 md:pt-24 scroll-mt-16 overflow-hidden"
+        className="bg-white dark:bg-[#111318] border-t border-[#EAEAEF] dark:border-[#282D38] pt-20 md:pt-24 scroll-mt-16 overflow-hidden transition-colors"
       >
         {/* Dramatic Dark Navy-to-Cobalt Rounded Banner */}
         <div className="max-w-[1080px] mx-auto px-5 md:px-8">
           <motion.div
             {...FADE_UP}
-            className="rounded-3xl bg-gradient-to-br from-[#07152B] via-[#0B254B] to-[#004E9A] text-white py-20 px-6 md:px-12 relative overflow-hidden text-center"
+            className="rounded-3xl bg-gradient-to-br from-[#161B26] via-[#1C2434] to-[#233148] text-white py-20 px-6 md:px-12 relative overflow-hidden text-center"
           >
             {/* 4 Softly Floating Translucent Check Chips */}
             <div className="hidden lg:flex flex-col gap-3 absolute left-8 top-1/2 -translate-y-1/2">
               <div className="bob-slow inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm px-3.5 py-1.5 text-xs font-medium text-white/95">
                 <span>Think First</span>
-                <Check className="w-3.5 h-3.5 text-[#93C5FD]" />
+                <Check className="w-3.5 h-3.5 text-[#8BB8E8]" />
               </div>
               <div
                 style={{ animationDelay: "1.2s" }}
                 className="bob-slow inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm px-3.5 py-1.5 text-xs font-medium text-white/95 ml-4"
               >
                 <span>Co-Think 30/70</span>
-                <Check className="w-3.5 h-3.5 text-[#93C5FD]" />
+                <Check className="w-3.5 h-3.5 text-[#8BB8E8]" />
               </div>
             </div>
 
@@ -1297,14 +1419,14 @@ export const StorySections: React.FC<StorySectionsProps> = ({
                 className="bob-slow inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm px-3.5 py-1.5 text-xs font-medium text-white/95 mr-4"
               >
                 <span>Are you sure?</span>
-                <Check className="w-3.5 h-3.5 text-[#93C5FD]" />
+                <Check className="w-3.5 h-3.5 text-[#8BB8E8]" />
               </div>
               <div
                 style={{ animationDelay: "1.8s" }}
                 className="bob-slow inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm px-3.5 py-1.5 text-xs font-medium text-white/95"
               >
                 <span>Rubric 0–10</span>
-                <Check className="w-3.5 h-3.5 text-[#93C5FD]" />
+                <Check className="w-3.5 h-3.5 text-[#8BB8E8]" />
               </div>
             </div>
 
@@ -1362,92 +1484,93 @@ export const StorySections: React.FC<StorySectionsProps> = ({
         {/* Clean 4-Column Footer */}
         <div className="max-w-[1080px] mx-auto px-5 md:px-8 pt-16 pb-8 grid grid-cols-2 md:grid-cols-4 gap-8">
           <div className="col-span-2 md:col-span-1 space-y-3">
-            <TraceLogo tone="light" className="h-5 w-auto" />
-            <p className="text-xs text-[#6B7280] leading-relaxed max-w-[210px]">
+            <TraceLogo tone="light" className="h-5 w-auto dark:hidden" />
+            <TraceLogo tone="dark" className="h-5 w-auto hidden dark:block" />
+            <p className="text-xs text-[#6B7280] dark:text-[#838FA4] leading-relaxed max-w-[210px]">
               Lưu giữ dấu vết tư duy quá trình cho bậc Đại học.
             </p>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <div className="font-semibold text-[#111118]">Sản phẩm</div>
+            <div className="font-semibold text-[#111118] dark:text-[#EAEEF5]">Sản phẩm</div>
             <button
               type="button"
               onClick={() => scrollTo("ve-trace")}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
-              Think First &amp; Co-Think
+              TraceFlow · 3 Chặng
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo("ve-chung-toi")}
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
+            >
+              TraceMate · MindStudio
             </button>
             <button
               type="button"
               onClick={() => scrollTo("ve-trace")}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
-            >
-              Are you sure? (120s)
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollTo("ve-trace")}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
               Perspective Lab
             </button>
             <button
               type="button"
               onClick={() => scrollTo("ve-trace")}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
-              Rubric 6 tiêu chí (0–10)
+              TraceScore (0–10)
             </button>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <div className="font-semibold text-[#111118]">Về chúng tôi</div>
+            <div className="font-semibold text-[#111118] dark:text-[#EAEEF5]">Về chúng tôi</div>
             <button
               type="button"
               onClick={() => scrollTo("ve-chung-toi")}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
-              Excel &amp; Docs
+              Hệ sinh thái 7 mảnh ghép
             </button>
             <button
               type="button"
               onClick={() => scrollTo("pricing")}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
               Bảng giá
             </button>
             <button
               type="button"
               onClick={() => scrollTo("faq")}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
               Câu hỏi thường gặp
             </button>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <div className="font-semibold text-[#111118]">Pháp lý</div>
+            <div className="font-semibold text-[#111118] dark:text-[#EAEEF5]">Pháp lý</div>
             <a
               href="/privacy-academic"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo("/privacy-academic");
               }}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
               Cam kết Bảo mật &amp; DPA
             </a>
             <button
               type="button"
               onClick={onOpenSchoolModal}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
               Triển khai Khoa / Trường
             </button>
             <button
               type="button"
               onClick={onLogin}
-              className="block text-[#6B7280] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="block text-[#6B7280] dark:text-[#838FA4] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
               Đăng nhập hệ thống
             </button>
@@ -1459,19 +1582,19 @@ export const StorySections: React.FC<StorySectionsProps> = ({
           aria-hidden="true"
           className="max-w-[1280px] mx-auto px-4 pt-2 text-center overflow-hidden"
         >
-          <div className="text-[15vw] font-extrabold tracking-[-0.05em] leading-[0.88] text-[#111118]/[0.045] select-none pointer-events-none">
+          <div className="text-[15vw] font-extrabold tracking-[-0.05em] leading-[0.88] text-[#111118]/[0.045] dark:text-white/[0.04] select-none pointer-events-none">
             TraceEdu
           </div>
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="border-t border-[#EAEAEF]">
-          <div className="max-w-[1080px] mx-auto px-5 md:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B7280]">
+        <div className="border-t border-[#EAEAEF] dark:border-[#282D38]">
+          <div className="max-w-[1080px] mx-auto px-5 md:px-8 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B7280] dark:text-[#838FA4]">
             <span>© 2026 TraceEdu · Less Paste, More Trace.</span>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="inline-flex items-center gap-1 font-medium text-[#111118] hover:text-[#004E9A] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 font-medium text-[#111118] dark:text-[#D5DCE8] hover:text-[#004E9A] dark:hover:text-[#A6CBF2] transition-colors cursor-pointer"
             >
               <span>Lên đầu trang</span>
               <ArrowUp className="w-3.5 h-3.5" />

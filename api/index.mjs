@@ -670,6 +670,9 @@ function publicUser(u) {
     email: u.email,
     role: u.role,
     avatar: u.avatar,
+    phone: u.phone || "",
+    class_name: u.class_name || "",
+    school: u.school || "",
     organization_id: u.organization_id || "org_demo_uni",
     organization_name: org?.name,
     plan: org?.plan || u.plan || "plg_free",
@@ -818,6 +821,9 @@ function buildInitialDb() {
         email: "hung.nguyen@edu.vn",
         role: "teacher",
         avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+        phone: "0912 345 678",
+        class_name: "Khoa CNTT \xB7 B\u1ED9 m\xF4n H\u1EC7 th\u1ED1ng Th\xF4ng tin",
+        school: "\u0110\u1EA1i h\u1ECDc Kinh t\u1EBF Qu\u1ED1c d\xE2n",
         pwd: localHashPassword("123456"),
         active: true
       },
@@ -838,6 +844,9 @@ function buildInitialDb() {
         email: "la.uyennhi@student.edu.vn",
         role: "student",
         avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
+        phone: "0987 654 321",
+        class_name: "K65-CNTT2",
+        school: "\u0110\u1EA1i h\u1ECDc Kinh t\u1EBF Qu\u1ED1c d\xE2n",
         pwd: localHashPassword("123456"),
         active: true
       },
@@ -3374,6 +3383,74 @@ function registerAuthedAccountRoutes(app2) {
     saveDocument("users", req.user.id, req.user);
     res.json({ success: true, data: publicUser(req.user) });
   });
+  app2.put("/api/auth/profile", (req, res) => {
+    const { name, email, phone, class_name, school, avatar } = req.body || {};
+    const user = req.user;
+    const changes = [];
+    if (name !== void 0) {
+      const cleanName = String(name).trim();
+      if (cleanName.length < 2 || cleanName.length > 80) {
+        return fail(res, 400, "H\u1ECD t\xEAn c\u1EA7n t\u1EEB 2 \u0111\u1EBFn 80 k\xFD t\u1EF1.");
+      }
+      if (cleanName !== user.name) changes.push("name");
+      user.name = cleanName;
+    }
+    if (email !== void 0) {
+      const cleanEmail = String(email).trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) {
+        return fail(res, 400, "\u0110\u1ECBa ch\u1EC9 email kh\xF4ng h\u1EE3p l\u1EC7.");
+      }
+      const conflict = db.users.some(
+        (u) => u.id !== user.id && String(u.email || "").trim().toLowerCase() === cleanEmail
+      );
+      if (conflict) {
+        return fail(res, 409, "Email n\xE0y \u0111\xE3 \u0111\u01B0\u1EE3c s\u1EED d\u1EE5ng b\u1EDFi t\xE0i kho\u1EA3n kh\xE1c.");
+      }
+      if (cleanEmail !== String(user.email || "").toLowerCase()) changes.push("email");
+      user.email = cleanEmail;
+    }
+    if (phone !== void 0) {
+      const cleanPhone = String(phone).trim();
+      if (cleanPhone.length > 24) {
+        return fail(res, 400, "S\u1ED1 \u0111i\u1EC7n tho\u1EA1i t\u1ED1i \u0111a 24 k\xFD t\u1EF1.");
+      }
+      if (cleanPhone !== (user.phone || "")) changes.push("phone");
+      user.phone = cleanPhone;
+    }
+    if (class_name !== void 0) {
+      const cleanClass = String(class_name).trim();
+      if (cleanClass.length > 80) {
+        return fail(res, 400, "L\u1EDBp / B\u1ED9 m\xF4n t\u1ED1i \u0111a 80 k\xFD t\u1EF1.");
+      }
+      if (cleanClass !== (user.class_name || "")) changes.push("class_name");
+      user.class_name = cleanClass;
+    }
+    if (school !== void 0) {
+      const cleanSchool = String(school).trim();
+      if (cleanSchool.length > 120) {
+        return fail(res, 400, "Tr\u01B0\u1EDDng / \u0110\u01A1n v\u1ECB t\u1ED1i \u0111a 120 k\xFD t\u1EF1.");
+      }
+      if (cleanSchool !== (user.school || "")) changes.push("school");
+      user.school = cleanSchool;
+    }
+    if (avatar !== void 0) {
+      if (typeof avatar !== "string") {
+        return fail(res, 400, "\u1EA2nh \u0111\u1EA1i di\u1EC7n kh\xF4ng h\u1EE3p l\u1EC7.");
+      }
+      const cleanAvatar = avatar.trim();
+      if (cleanAvatar.length > 4e5) {
+        return fail(res, 400, "\u1EA2nh \u0111\u1EA1i di\u1EC7n v\u01B0\u1EE3t qu\xE1 dung l\u01B0\u1EE3ng cho ph\xE9p (t\u1ED1i \u0111a 400KB).");
+      }
+      if (cleanAvatar !== "" && !cleanAvatar.startsWith("data:image/") && !cleanAvatar.startsWith("https://")) {
+        return fail(res, 400, "\u1EA2nh \u0111\u1EA1i di\u1EC7n ph\u1EA3i l\xE0 li\xEAn k\u1EBFt https:// ho\u1EB7c d\u1EEF li\u1EC7u \u1EA3nh h\u1EE3p l\u1EC7.");
+      }
+      if (cleanAvatar !== (user.avatar || "")) changes.push("avatar");
+      user.avatar = cleanAvatar;
+    }
+    saveDocument("users", user.id, user);
+    audit(user, "auth.update_profile", user.email, changes.length ? `C\u1EADp nh\u1EADt: ${changes.join(", ")}` : "L\u01B0u h\u1ED3 s\u01A1 t\xE0i kho\u1EA3n");
+    res.json({ success: true, data: { user: publicUser(user) } });
+  });
   app2.get("/api/notifications", (req, res) => {
     const list = db.notifications.filter((n) => n.user_id === req.user.id).slice(0, 30);
     res.json({ success: true, data: list, unread: list.filter((n) => !n.read).length });
@@ -5300,6 +5377,476 @@ ${passage}`,
   });
 }
 
+// server/routes/tracemate.ts
+var VALID_SHAPES = ["orb", "cube", "drop"];
+var VALID_PASTEL_PALETTES = [
+  "sky-pastel",
+  "peach-coral",
+  "mint-leaf",
+  "soft-lavender",
+  "butter-cream",
+  "rose-blush"
+];
+var LEGACY_PALETTE_MAP = {
+  "trace-blue": "sky-pastel",
+  "deep-navy": "soft-lavender",
+  "sky-mint": "mint-leaf",
+  "warm-amber": "butter-cream"
+};
+var VALID_EXPRESSIONS = ["cheerful", "curious", "focused", "supportive"];
+var VALID_ACCESSORIES = [
+  "none",
+  "glasses",
+  "headphones",
+  "sprout",
+  "grad-cap",
+  "scarf",
+  "beret"
+];
+function normalizePalette(val, fallback) {
+  if (typeof val !== "string") return fallback;
+  if (VALID_PASTEL_PALETTES.includes(val)) return val;
+  if (val in LEGACY_PALETTE_MAP) return LEGACY_PALETTE_MAP[val];
+  return fallback;
+}
+function defaultConfig(role) {
+  if (role === "teacher") {
+    return {
+      name: "TraceMate",
+      shape: "orb",
+      palette: "soft-lavender",
+      expression: "focused",
+      accessory: "glasses",
+      goal: "Thi\u1EBFt k\u1EBF c\xE2u h\u1ECFi Co-Think 70% & theo d\xF5i l\u1ED7 h\u1ED5ng t\u01B0 duy l\u1EDBp",
+      subject: "Gi\u1EA3ng d\u1EA1y \u0111\u1EA1i h\u1ECDc & Rubric 6 ti\xEAu ch\xED",
+      style: "S\xFAc t\xEDch, h\u1ECDc thu\u1EADt, b\xE1m s\xE1t gi\xE1o tr\xECnh",
+      initialized: false
+    };
+  }
+  return {
+    name: "TraceMate",
+    shape: "orb",
+    palette: "sky-pastel",
+    expression: "cheerful",
+    accessory: "sprout",
+    goal: "R\xE8n t\u01B0 duy ph\u1EA3n bi\u1EC7n & t\u1EF1 ki\u1EC3m ch\u1EE9ng l\u1EADp lu\u1EADn",
+    subject: "T\u01B0 duy AI & Ph\xE2n t\xEDch t\xECnh hu\u1ED1ng",
+    style: "G\u1EE3i m\u1EDF Socratic, kh\xF4ng \u0111\u01B0a \u0111\xE1p \xE1n s\u1EB5n",
+    initialized: false
+  };
+}
+function getUserConfig(user) {
+  const role = user.role === "teacher" || user.role === "admin" ? "teacher" : "student";
+  const base = defaultConfig(role);
+  const saved = user.tracemate_config;
+  if (!saved || typeof saved !== "object") return base;
+  return {
+    name: typeof saved.name === "string" && saved.name.trim() ? saved.name.trim().slice(0, 40) : base.name,
+    shape: VALID_SHAPES.includes(saved.shape) ? saved.shape : base.shape,
+    palette: normalizePalette(saved.palette, base.palette),
+    expression: VALID_EXPRESSIONS.includes(saved.expression) ? saved.expression : base.expression,
+    accessory: VALID_ACCESSORIES.includes(saved.accessory) ? saved.accessory : base.accessory,
+    goal: typeof saved.goal === "string" ? saved.goal.slice(0, 200) : base.goal,
+    subject: typeof saved.subject === "string" ? saved.subject.slice(0, 120) : base.subject,
+    style: typeof saved.style === "string" ? saved.style.slice(0, 200) : base.style,
+    initialized: Boolean(saved.initialized),
+    ...saved.updated_at ? { updated_at: String(saved.updated_at) } : {}
+  };
+}
+function getUserMessages(user) {
+  if (!Array.isArray(user.tracemate_messages)) return [];
+  return user.tracemate_messages.slice(-40);
+}
+function buildTraceMateMemory(user) {
+  const role = user.role === "teacher" || user.role === "admin" ? "teacher" : "student";
+  if (role === "student") {
+    const data = studentProfileData(user.id, false);
+    const { profile, lab_summary } = data;
+    const rubric_averages2 = CRITERIA.map((c) => ({
+      key: c.key,
+      label: c.label,
+      score: round1(profile.avg[c.key] || 0)
+    }));
+    const hasEvaluated = profile.evaluated > 0;
+    const sortedAsc2 = [...rubric_averages2].sort((a, b) => a.score - b.score);
+    const sortedDesc2 = [...rubric_averages2].sort((a, b) => b.score - a.score);
+    const weakest2 = hasEvaluated ? sortedAsc2.slice(0, 2).map((x) => ({ label: x.label, score: x.score })) : [];
+    const strongest2 = hasEvaluated ? sortedDesc2.slice(0, 2).map((x) => ({ label: x.label, score: x.score })) : [];
+    const subs = db.submissions.filter((s) => s.student_id === user.id);
+    const totalPasted = subs.reduce((sum, s) => sum + (Number(s.telemetry?.pasted_chars) || 0), 0);
+    const hasHighFlag = subs.some(
+      (s) => Array.isArray(s.telemetry?.flags) && s.telemetry.flags.some((f) => f.severity === "high")
+    );
+    const hasWarnFlag = subs.some(
+      (s) => Array.isArray(s.telemetry?.flags) && s.telemetry.flags.some((f) => f.severity === "warn")
+    );
+    const aiRespScore = profile.avg.dung_ai_co_trach_nhiem || 0;
+    let ai_dependency_risk2 = "low";
+    if (hasHighFlag || totalPasted > 600 || hasEvaluated && aiRespScore < 5.5) {
+      ai_dependency_risk2 = "high";
+    } else if (hasWarnFlag || totalPasted > 200 || hasEvaluated && aiRespScore < 7.2) {
+      ai_dependency_risk2 = "medium";
+    }
+    const summary_points2 = [];
+    if (hasEvaluated) {
+      summary_points2.push(`\u0110\xE3 ph\xE2n t\xEDch ${profile.evaluated} b\xE0i n\u1ED9p theo Rubric 6 ti\xEAu ch\xED (thang 0\u201310).`);
+      if (strongest2[0]) {
+        summary_points2.push(`\u0110i\u1EC3m m\u1EA1nh n\u1ED5i b\u1EADt: ${strongest2[0].label} (${strongest2[0].score}/10).`);
+      }
+      if (weakest2[0]) {
+        summary_points2.push(`C\u1EA7n r\xE8n th\xEAm: ${weakest2[0].label} (${weakest2[0].score}/10).`);
+      }
+      if (profile.delta !== null) {
+        const sign = profile.delta >= 0 ? "+" : "";
+        summary_points2.push(`Xu h\u01B0\u1EDBng b\xE0i g\u1EA7n nh\u1EA5t: ${sign}${profile.delta} \u0111i\u1EC3m so v\u1EDBi trung b\xECnh tr\u01B0\u1EDBc \u0111\xF3.`);
+      }
+    } else {
+      summary_points2.push("Ch\u01B0a c\xF3 b\xE0i n\u1ED9p \u0111\u01B0\u1EE3c ch\u1EA5m qu\xE1 tr\xECnh \u2014 h\xE3y ho\xE0n th\xE0nh 1 b\xE0i t\u1EADp 3 ch\u1EB7ng \u0111\u1EC3 m\u1EDF kh\xF3a h\u1ED3 s\u01A1 t\u01B0 duy.");
+    }
+    if (lab_summary.events > 0) {
+      summary_points2.push(`\u0110\xE3 th\u1EF1c hi\u1EC7n ${lab_summary.events} l\u01B0\u1EE3t luy\u1EC7n ph\u1EA3n bi\u1EC7n t\u1EA1i Perspective Lab (${lab_summary.defended} b\u1EA3o v\u1EC7, ${lab_summary.adjusted} \u0111i\u1EC1u ch\u1EC9nh).`);
+    }
+    return {
+      role: "student",
+      rubric_averages: rubric_averages2,
+      weakest: weakest2,
+      strongest: strongest2,
+      ai_dependency_risk: ai_dependency_risk2,
+      summary_points: summary_points2,
+      submissions_analyzed: profile.evaluated
+    };
+  }
+  const ownedCourses = db.courses.filter(
+    (c) => user.role === "admin" ? c.organization_id === (user.organization_id || "org_demo_uni") : c.teacher_id === user.id
+  );
+  const courseIds = new Set(ownedCourses.map((c) => c.id));
+  const assignments = db.assignments.filter((a) => courseIds.has(a.course_id));
+  const assignmentIds = new Set(assignments.map((a) => a.id));
+  const evaluatedSubs = db.submissions.filter(
+    (s) => assignmentIds.has(s.assignment_id) && s.process_score_result?.tieu_chi
+  );
+  const sums = {};
+  for (const c of CRITERIA) sums[c.key] = 0;
+  let flaggedSubs = 0;
+  const attentionStudents = /* @__PURE__ */ new Set();
+  for (const sub of evaluatedSubs) {
+    const norm2 = normalizeRubric6(sub.process_score_result.tieu_chi);
+    for (const c of CRITERIA) {
+      sums[c.key] += norm2[c.key] || 0;
+    }
+    const pScore = normalizeProcessScore10(sub.process_score_result.process_score);
+    const hasRiskFlag = Array.isArray(sub.telemetry?.flags) && sub.telemetry.flags.some((f) => f.severity === "high" || f.severity === "warn");
+    if (hasRiskFlag || norm2.dung_ai_co_trach_nhiem < 6.5) {
+      flaggedSubs += 1;
+    }
+    if (pScore < 6.5 || hasRiskFlag) {
+      attentionStudents.add(String(sub.student_id));
+    }
+  }
+  const count = evaluatedSubs.length;
+  const rubric_averages = CRITERIA.map((c) => ({
+    key: c.key,
+    label: c.label,
+    score: count > 0 ? round1(sums[c.key] / count) : 0
+  }));
+  const sortedAsc = [...rubric_averages].sort((a, b) => a.score - b.score);
+  const sortedDesc = [...rubric_averages].sort((a, b) => b.score - a.score);
+  const weakest = count > 0 ? sortedAsc.slice(0, 2).map((x) => ({ label: x.label, score: x.score })) : [];
+  const strongest = count > 0 ? sortedDesc.slice(0, 2).map((x) => ({ label: x.label, score: x.score })) : [];
+  const riskRatio = count > 0 ? flaggedSubs / count : 0;
+  const ai_dependency_risk = riskRatio >= 0.35 ? "high" : riskRatio >= 0.15 ? "medium" : "low";
+  const summary_points = [
+    `\u0110ang theo d\xF5i ${ownedCourses.length} m\xF4n h\u1ECDc, ${assignments.length} b\xE0i t\u1EADp v\xE0 ${count} b\xE0i n\u1ED9p \u0111\xE3 ch\u1EA5m qu\xE1 tr\xECnh.`
+  ];
+  if (count > 0) {
+    if (weakest[0]) {
+      summary_points.push(`Ti\xEAu ch\xED th\u1EA5p nh\u1EA5t to\xE0n l\u1EDBp: ${weakest[0].label} (${weakest[0].score}/10).`);
+    }
+    if (strongest[0]) {
+      summary_points.push(`Ti\xEAu ch\xED t\u1ED1t nh\u1EA5t to\xE0n l\u1EDBp: ${strongest[0].label} (${strongest[0].score}/10).`);
+    }
+    summary_points.push(`C\xF3 ${attentionStudents.size} sinh vi\xEAn c\u1EA7n ch\xFA \xFD (\u0111i\u1EC3m qu\xE1 tr\xECnh < 6.5 ho\u1EB7c c\xF3 c\u1EDD c\u1EA3nh b\xE1o AI).`);
+  } else {
+    summary_points.push("Ch\u01B0a c\xF3 b\xE0i n\u1ED9p n\xE0o \u0111\u01B0\u1EE3c ch\u1EA5m qu\xE1 tr\xECnh trong c\xE1c l\u1EDBp c\u1EE7a b\u1EA1n.");
+  }
+  return {
+    role: "teacher",
+    rubric_averages,
+    weakest,
+    strongest,
+    ai_dependency_risk,
+    summary_points,
+    submissions_analyzed: count
+  };
+}
+function pickNudgeTag(role, message, memory, hasSyllabus) {
+  const lower = message.toLowerCase();
+  if (role === "teacher") {
+    if (hasSyllabus || /(co-think|mở khóa|70%|câu hỏi|rubric|giáo trình|đề cương|tranh luận|tình huống|are you sure)/i.test(lower)) {
+      return "G\u1EE3i \xFD c\xE2u h\u1ECFi Co-Think";
+    }
+    return "Ph\xE2n t\xEDch l\u1ED7 h\u1ED5ng l\u1EDBp";
+  }
+  if (/(viết hộ|làm hộ|viết giùm|làm giùm|cho đáp án|giải giúp|viết nguyên bài|viết luôn|chép luôn|copy|làm thay|viết bài luận)/i.test(
+    lower
+  )) {
+    return "C\u1EA3nh b\xE1o ph\u1EE5 thu\u1ED9c AI";
+  }
+  if (memory.weakest.length > 0 && (memory.weakest[0].score < 7.8 || /(điểm yếu|cải thiện|rubric|hồ sơ|tiêu chí|bằng chứng|lập luận|góc nhìn)/i.test(lower))) {
+    return "Nh\u1EAFc \u0111i\u1EC3m y\u1EBFu";
+  }
+  return "G\u1EE3i m\u1EDF kh\xF4ng l\u1ED9 \u0111\xE1p \xE1n";
+}
+function buildSystemInstruction(config, memory, syllabusName, syllabusText) {
+  const weakestText = memory.weakest.length ? memory.weakest.map((w) => `${w.label} (${w.score}/10)`).join(", ") : "Ch\u01B0a \u0111\u1EE7 d\u1EEF li\u1EC7u";
+  const strongestText = memory.strongest.length ? memory.strongest.map((s) => `${s.label} (${s.score}/10)`).join(", ") : "Ch\u01B0a \u0111\u1EE7 d\u1EEF li\u1EC7u";
+  if (memory.role === "teacher") {
+    const syllabusBlock = syllabusText ? `
+
+T\xC0I LI\u1EC6U / GI\xC1O TR\xCCNH GI\u1EA2NG VI\xCAN V\u1EEAA \u0110\xCDNH K\xC8M (${syllabusName || "T\xE0i li\u1EC7u m\xF4n h\u1ECDc"}):
+"""
+${syllabusText.slice(0, 12e3)}
+"""
+H\xE3y b\xE1m s\xE1t t\xE0i li\u1EC7u n\xE0y \u0111\u1EC3 thi\u1EBFt k\u1EBF c\xE2u h\u1ECFi m\u1EDF kh\xF3a Co-Think 70%, ti\xEAu ch\xED Rubric 6 ti\xEAu ch\xED, t\xECnh hu\u1ED1ng ph\u1EA3n bi\u1EC7n ch\u1EB7ng Are you sure?, ho\u1EB7c b\xE0i t\u1EADp t\u01B0 duy ch\u1ED1ng copy-paste.` : "";
+    return `B\u1EA1n l\xE0 ${config.name}, tr\u1EE3 l\xFD \u0111\u1ED3ng h\xE0nh s\u01B0 ph\u1EA1m AI tr\xEAn n\u1EC1n t\u1EA3ng TraceEdu ("Less Paste, More Trace").
+Thi\u1EBFt l\u1EADp c\xE1 nh\xE2n h\xF3a c\u1EE7a gi\u1EA3ng vi\xEAn:
+- M\u1EE5c ti\xEAu: ${config.goal}
+- M\xF4n / Chuy\xEAn m\xF4n: ${config.subject}
+- Phong c\xE1ch ph\u1EA3n h\u1ED3i: ${config.style}
+
+TR\xCD NH\u1EDA L\u1EDAP H\u1ECCC HI\u1EC6N T\u1EA0I (${memory.submissions_analyzed} b\xE0i n\u1ED9p \u0111\xE3 ph\xE2n t\xEDch):
+- Ti\xEAu ch\xED m\u1EA1nh nh\u1EA5t c\u1EE7a l\u1EDBp: ${strongestText}
+- Ti\xEAu ch\xED y\u1EBFu nh\u1EA5t c\u1EA7n b\xF9 \u0111\u1EAFp: ${weakestText}
+- M\u1EE9c r\u1EE7i ro ph\u1EE5 thu\u1ED9c AI c\u1EE7a l\u1EDBp: ${memory.ai_dependency_risk}
+- T\xF3m t\u1EAFt: ${memory.summary_points.join(" | ")}${syllabusBlock}
+
+NGUY\xCAN T\u1EAEC B\u1EAET BU\u1ED8C:
+1. Tr\u1EA3 l\u1EDDi b\u1EB1ng ti\u1EBFng Vi\u1EC7t h\u1ECDc thu\u1EADt, r\xF5 r\xE0ng, c\xF3 c\u1EA5u tr\xFAc markdown g\u1ECDn (bullet, \u0111\xE1nh s\u1ED1).
+2. Lu\xF4n g\u1EAFn g\u1EE3i \xFD v\u1EDBi tri\u1EBFt l\xFD TraceEdu 3 ch\u1EB7ng: Think First -> Co-Think (m\u1EDF kh\xF3a 70%) -> Are you sure? (\u0111\u1ED1i ch\u1EA5t).
+3. N\u1EBFu gi\u1EA3ng vi\xEAn g\u1EEDi gi\xE1o tr\xECnh/\u0111\u1EC1 c\u01B0\u01A1ng, h\xE3y \u0111\u1EC1 xu\u1EA5t c\u1EE5 th\u1EC3: (a) 3 c\xE2u h\u1ECFi m\u1EDF kh\xF3a Co-Think 70%, (b) 1 t\xECnh hu\u1ED1ng ph\u1EA3n bi\u1EC7n Are you sure?, v\xE0 (c) tr\u1ECDng t\xE2m ch\u1EA5m \u0111i\u1EC3m theo ti\xEAu ch\xED y\u1EBFu nh\u1EA5t c\u1EE7a l\u1EDBp (${weakestText}).`;
+  }
+  return `B\u1EA1n l\xE0 ${config.name}, ng\u01B0\u1EDDi b\u1EA1n \u0111\u1ED3ng h\xE0nh t\u01B0 duy AI (TraceMate) c\u1EE7a sinh vi\xEAn tr\xEAn n\u1EC1n t\u1EA3ng TraceEdu ("Less Paste, More Trace").
+Thi\u1EBFt l\u1EADp c\xE1 nh\xE2n h\xF3a c\u1EE7a sinh vi\xEAn:
+- M\u1EE5c ti\xEAu h\u1ECDc t\u1EADp: ${config.goal}
+- M\xF4n \u0111ang h\u1ECDc: ${config.subject}
+- Phong c\xE1ch \u0111\u1ED3ng h\xE0nh: ${config.style}
+
+TR\xCD NH\u1EDA H\u1ED2 S\u01A0 T\u01AF DUY C\u1EE6A SINH VI\xCAN (${memory.submissions_analyzed} b\xE0i n\u1ED9p \u0111\xE3 ph\xE2n t\xEDch):
+- \u0110i\u1EC3m m\u1EA1nh: ${strongestText}
+- \u0110i\u1EC3m y\u1EBFu c\u1EA7n \u01B0u ti\xEAn r\xE8n: ${weakestText}
+- M\u1EE9c r\u1EE7i ro ph\u1EE5 thu\u1ED9c AI: ${memory.ai_dependency_risk}
+- Ghi ch\xFA: ${memory.summary_points.join(" | ")}
+
+QUY T\u1EAEC B\u1EA4T BI\u1EBEN (TUY\u1EC6T \u0110\u1ED0I KH\xD4NG VI PH\u1EA0M):
+1. KH\xD4NG BAO GI\u1EDC vi\u1EBFt h\u1ED9 b\xE0i lu\u1EADn, vi\u1EBFt \u0111o\u1EA1n v\u0103n m\u1EABu \u0111\u1EC3 ch\xE9p, hay \u0111\u01B0a tr\u1EF1c ti\u1EBFp \u0111\xE1p \xE1n ho\xE0n ch\u1EC9nh cho sinh vi\xEAn.
+2. N\u1EBFu sinh vi\xEAn nh\u1EDD vi\u1EBFt h\u1ED9 / xin \u0111\xE1p \xE1n s\u1EB5n, h\xE3y t\u1EEB ch\u1ED1i nh\u1EB9 nh\xE0ng theo tinh th\u1EA7n "Less Paste, More Trace", nh\u1EAFc r\u1EB1ng TraceEdu \u0111\xE1nh gi\xE1 qu\xE1 tr\xECnh t\u01B0 duy, v\xE0 y\xEAu c\u1EA7u sinh vi\xEAn n\xEAu 1\u20132 \xFD ban \u0111\u1EA7u c\u1EE7a ri\xEAng h\u1ECD tr\u01B0\u1EDBc.
+3. Khi sinh vi\xEAn \u0111\xE3 c\xF3 \xFD, h\xE3y ghi nh\u1EADn \u0111i\u1EC3m h\u1EE3p l\xFD, l\u1ED3ng gh\xE9p kh\xE9o l\xE9o l\u1EDDi nh\u1EAFc v\u1EC1 ti\xEAu ch\xED y\u1EBFu nh\u1EA5t (${weakestText}) n\u1EBFu ph\xF9 h\u1EE3p, v\xE0 \u0111\u1EB7t 1\u20132 c\xE2u h\u1ECFi g\u1EE3i m\u1EDF Socratic ng\u1EAFn g\u1ECDn \u0111\u1EC3 sinh vi\xEAn t\u1EF1 \u0111\xE0o s\xE2u.
+4. Tr\u1EA3 l\u1EDDi b\u1EB1ng ti\u1EBFng Vi\u1EC7t t\u1EF1 nhi\xEAn, g\u1EA7n g\u0169i, kh\xEDch l\u1EC7 nh\u01B0ng gi\u1EEF chu\u1EA9n h\u1ECDc thu\u1EADt; \u0111\u1ED9 d\xE0i g\u1ECDn 80\u2013180 t\u1EEB.`;
+}
+function buildMockReply(config, memory, message, nudgeTag, syllabusName, syllabusText) {
+  const weakest = memory.weakest[0];
+  const strongest = memory.strongest[0];
+  if (memory.role === "teacher") {
+    if (syllabusText && syllabusText.trim()) {
+      const snippet = syllabusText.trim().replace(/\s+/g, " ").slice(0, 140);
+      return [
+        `M\xECnh (${config.name}) \u0111\xE3 \u0111\u1ECDc t\xE0i li\u1EC7u **${syllabusName || "Gi\xE1o tr\xECnh \u0111\xEDnh k\xE8m"}** (*"${snippet}..."*). D\u1EF1a tr\xEAn l\u1ED7 h\u1ED5ng hi\u1EC7n t\u1EA1i c\u1EE7a l\u1EDBp${weakest ? ` \u2014 th\u1EA5p nh\u1EA5t l\xE0 **${weakest.label}** (${weakest.score}/10)` : ""}, d\u01B0\u1EDBi \u0111\xE2y l\xE0 b\u1ED9 g\u1EE3i \xFD tri\u1EC3n khai ngay tr\xEAn TraceEdu:`,
+        "",
+        "**1. B\u1ED9 3 c\xE2u h\u1ECFi m\u1EDF kh\xF3a Co-Think (70%):**",
+        "- *C\xE2u 1 (Kh\xE1i ni\u1EC7m c\u1ED1t l\xF5i):* D\u1EF1a tr\xEAn n\u1ED9i dung t\xE0i li\u1EC7u, gi\u1EA3 \u0111\u1ECBnh n\u1EC1n t\u1EA3ng n\xE0o c\xF3 th\u1EC3 b\u1ECB ph\xE1 v\u1EE1 khi \xE1p d\u1EE5ng v\xE0o b\u1ED1i c\u1EA3nh doanh nghi\u1EC7p Vi\u1EC7t Nam?",
+        `- *C\xE2u 2 (\u0110\xE1nh v\xE0o \u0111i\u1EC3m y\u1EBFu l\u1EDBp${weakest ? ` \u2014 ${weakest.label}` : ""}):* Em c\u1EA7n ki\u1EC3m ch\u1EE9ng t\u1ED1i thi\u1EC3u 2 d\u1EEF ki\u1EC7n ho\u1EB7c ngu\u1ED3n \u0111\u1ED1i chi\u1EBFu n\xE0o tr\u01B0\u1EDBc khi k\u1EBFt lu\u1EADn?`,
+        "- *C\xE2u 3 (\u0110\xE1nh \u0111\u1ED5i):* N\u1EBFu ch\u1ECDn ph\u01B0\u01A1ng \xE1n t\u1ED1i \u01B0u A thay v\xEC B, nh\xF3m \u0111\u1ED1i t\u01B0\u1EE3ng n\xE0o s\u1EBD ch\u1ECBu r\u1EE7i ro l\u1EDBn nh\u1EA5t?",
+        "",
+        "**2. K\u1ECBch b\u1EA3n \u0111\u1ED1i ch\u1EA5t ch\u1EB7ng Are you sure?:**",
+        "- Y\xEAu c\u1EA7u sinh vi\xEAn b\u1EA3o v\u1EC7 l\u1EADp lu\u1EADn trong 120 gi\xE2y khi AI \u0111\u01B0a ra m\u1ED9t ph\u1EA3n v\xED d\u1EE5 tr\xE1i ng\u01B0\u1EE3c tr\u1EF1c ti\u1EBFp v\u1EDBi k\u1EBFt lu\u1EADn ban \u0111\u1EA7u.",
+        "",
+        "Th\u1EA7y/c\xF4 mu\u1ED1n m\xECnh tinh ch\u1EC9nh \u0111\u1ED9 kh\xF3 b\u1ED9 c\xE2u h\u1ECFi n\xE0y cho b\xE0i t\u1EADp s\u1EAFp t\u1EDBi hay xu\u1EA5t th\xE0nh rubric chi ti\u1EBFt 6 ti\xEAu ch\xED?"
+      ].join("\n");
+    }
+    if (nudgeTag === "G\u1EE3i \xFD c\xE2u h\u1ECFi Co-Think") {
+      return [
+        `D\u1EF1a tr\xEAn d\u1EEF li\u1EC7u ${memory.submissions_analyzed} b\xE0i n\u1ED9p c\u1EE7a c\xE1c l\u1EDBp th\u1EA7y/c\xF4 \u0111ang ph\u1EE5 tr\xE1ch${weakest ? ` (ti\xEAu ch\xED th\u1EA5p nh\u1EA5t l\xE0 **${weakest.label}: ${weakest.score}/10**)` : ""}, m\xECnh g\u1EE3i \xFD khung c\xE2u h\u1ECFi **Co-Think 70%** b\xE1m s\xE1t m\u1EE5c ti\xEAu *${config.goal}*:`,
+        "",
+        "1. **Think First:** Y\xEAu c\u1EA7u sinh vi\xEAn ghi r\xF5 l\u1EADp tr\u01B0\u1EDDng ban \u0111\u1EA7u v\xE0 1 gi\u1EA3 \u0111\u1ECBnh h\u1ECD ch\u01B0a ch\u1EAFc ch\u1EAFn tr\u01B0\u1EDBc khi m\u1EDF AI.",
+        `2. **C\xE2u h\u1ECFi m\u1EDF kh\xF3a 70%:** *"N\u1EBFu ph\u1EA3n bi\u1EC7n l\u1EA1i ch\xEDnh \xFD b\u1EA1n v\u1EEBa n\xEAu d\u01B0\u1EDBi g\xF3c \u0111\u1ED9 **${weakest ? weakest.label : "B\u1EB1ng ch\u1EE9ng & \u0110a g\xF3c nh\xECn"}**, \u0111\xE2u l\xE0 m\u1EAFt x\xEDch d\u1EC5 g\xE3y nh\u1EA5t?"*`,
+        "3. **Are you sure?:** Ch\u1ED1t b\u1EB1ng 1 t\xECnh hu\u1ED1ng \u0111\u1ED5i bi\u1EBFn s\u1ED1 th\u1EF1c t\u1EBF \u0111\u1EC3 ki\u1EC3m tra xem sinh vi\xEAn c\xF3 th\u1EADt s\u1EF1 hi\u1EC3u b\xE0i thay v\xEC sao ch\xE9p.",
+        "",
+        "Th\u1EA7y/c\xF4 c\xF3 th\u1EC3 \u0111\xEDnh k\xE8m th\xEAm \u0111\u1EC1 c\u01B0\u01A1ng ho\u1EB7c slide b\xE0i gi\u1EA3ng \u0111\u1EC3 m\xECnh sinh c\xE2u h\u1ECFi b\xE1m s\xE1t t\u1EEBng ch\u01B0\u01A1ng nh\xE9!"
+      ].join("\n");
+    }
+    return [
+      `T\u1ED5ng quan nhanh t\u1EEB **${config.name}** tr\xEAn ${memory.submissions_analyzed} b\xE0i n\u1ED9p \u0111\xE3 ch\u1EA5m qu\xE1 tr\xECnh:`,
+      "",
+      `- **\u0110i\u1EC3m m\u1EA1nh c\u1EE7a l\u1EDBp:** ${strongest ? `${strongest.label} (${strongest.score}/10)` : "\u0110ang c\u1EADp nh\u1EADt th\xEAm b\xE0i n\u1ED9p."}`,
+      `- **L\u1ED7 h\u1ED5ng c\u1EA7n b\xF9 \u0111\u1EAFp:** ${weakest ? `${weakest.label} (${weakest.score}/10)` : "Ch\u01B0a c\xF3 d\u1EEF li\u1EC7u l\u1EC7ch r\xF5 r\u1EC7t."}`,
+      `- **R\u1EE7i ro ph\u1EE5 thu\u1ED9c AI:** ${memory.ai_dependency_risk === "high" ? "Cao \u2014 n\xEAn b\u1EADt Think First b\u1EAFt bu\u1ED9c v\xE0 Blur-to-Unlock 70%." : memory.ai_dependency_risk === "medium" ? "Trung b\xECnh \u2014 n\xEAn t\u0103ng c\xE2u h\u1ECFi \u0111\u1ED1i ch\u1EA5t \u1EDF ch\u1EB7ng Are you sure?." : "Th\u1EA5p \u2014 l\u1EDBp \u0111ang h\u1EE3p t\xE1c c\xF9ng AI kh\xE1 minh b\u1EA1ch."}`,
+      "",
+      "Th\u1EA7y/c\xF4 mu\u1ED1n m\xECnh \u0111\u1EC1 xu\u1EA5t m\u1ED9t b\xE0i t\u1EADp ng\u1EAFn 15 ph\xFAt \u0111\u1EC3 k\xE9o ti\xEAu ch\xED y\u1EBFu nh\u1EA5t c\u1EE7a l\u1EDBp l\xEAn kh\xF4ng?"
+    ].join("\n");
+  }
+  if (nudgeTag === "C\u1EA3nh b\xE1o ph\u1EE5 thu\u1ED9c AI") {
+    return [
+      `M\xECnh l\xE0 **${config.name}** \u2014 theo nguy\xEAn t\u1EAFc **"Less Paste, More Trace"** c\u1EE7a TraceEdu, m\xECnh s\u1EBD kh\xF4ng vi\u1EBFt h\u1ED9 hay \u0111\u01B0a \u0111\xE1p \xE1n s\u1EB5n v\xEC \u0111i\u1EC3m qu\xE1 tr\xECnh ch\u1EA5m ch\xEDnh t\u01B0 duy c\u1EE7a b\u1EA1n.`,
+      "",
+      `Thay v\xEC b\u1EAFt \u0111\u1EA7u t\u1EEB \u0111\xE1p \xE1n c\xF3 s\u1EB5n, h\xE3y th\u1EED b\u01B0\u1EDBc **Think First** trong 2 c\xE2u ng\u1EAFn:`,
+      `1. Theo b\u1EA1n, v\u1EA5n \u0111\u1EC1 c\u1ED1t l\xF5i trong c\xE2u h\u1ECFi *"${message.slice(0, 80)}${message.length > 80 ? "..." : ""}"* l\xE0 g\xEC?`,
+      `2. B\u1EA1n \u0111ang nghi\xEAng v\u1EC1 h\u01B0\u1EDBng gi\u1EA3i quy\u1EBFt n\xE0o, d\xF9 m\u1EDBi ch\u1EC9 l\xE0 ph\xE1n \u0111o\xE1n ban \u0111\u1EA7u?`,
+      "",
+      "G\u1EEDi m\xECnh \xFD th\xF4 c\u1EE7a b\u1EA1n tr\u01B0\u1EDBc, m\xECnh s\u1EBD gi\xFAp b\u1EA1n m\xE0i s\u1EAFc t\u1EEBng lu\u1EADn \u0111i\u1EC3m nh\xE9!"
+    ].join("\n");
+  }
+  if (nudgeTag === "Nh\u1EAFc \u0111i\u1EC3m y\u1EBFu" && weakest) {
+    return [
+      `\xDD b\u1EA1n \u0111\u1EB7t ra r\u1EA5t \u0111\xE1ng \u0111\u1EC3 \u0111\xE0o s\xE2u! Theo h\u1ED3 s\u01A1 t\u01B0 duy hi\u1EC7n t\u1EA1i (${memory.submissions_analyzed} b\xE0i n\u1ED9p), \u0111i\u1EC3m m\u1EA1nh c\u1EE7a b\u1EA1n l\xE0 **${strongest ? `${strongest.label} (${strongest.score}/10)` : "tinh th\u1EA7n ch\u1EE7 \u0111\u1ED9ng"}**, c\xF2n ti\xEAu ch\xED n\xEAn luy\u1EC7n th\xEAm ngay l\xFAc n\xE0y l\xE0 **${weakest.label} (${weakest.score}/10)**.`,
+      "",
+      `\u0110\u1EC3 n\xE2ng \u0111i\u1EC3m **${weakest.label}** ngay trong ch\u1EE7 \u0111\u1EC1 n\xE0y, b\u1EA1n th\u1EED tr\u1EA3 l\u1EDDi 2 c\xE2u g\u1EE3i m\u1EDF sau tr\u01B0\u1EDBc nh\xE9:`,
+      `1. Lu\u1EADn \u0111i\u1EC3m ch\xEDnh c\u1EE7a b\u1EA1n \u0111ang d\u1EF1a tr\xEAn d\u1EEF ki\u1EC7n, v\xED d\u1EE5 th\u1EF1c t\u1EBF hay gi\u1EA3 \u0111\u1ECBnh n\xE0o?`,
+      `2. N\u1EBFu m\u1ED9t ng\u01B0\u1EDDi ph\u1EA3n bi\u1EC7n \u0111\u1EB7t c\xE2u h\u1ECFi ng\u01B0\u1EE3c l\u1EA1i v\u1EDBi l\u1EADp tr\u01B0\u1EDDng c\u1EE7a b\u1EA1n, h\u1ECD s\u1EBD nh\u1EAFm v\xE0o \u0111i\u1EC3m n\xE0o \u0111\u1EA7u ti\xEAn?`
+    ].join("\n");
+  }
+  return [
+    `C\xE2u h\u1ECFi hay \u0111\u1EA5y! M\xECnh (${config.name}) s\u1EBD \u0111\u1ED3ng h\xE0nh theo \u0111\xFAng phong c\xE1ch *${config.style}* \u0111\u1EC3 b\u1EA1n t\u1EF1 t\xECm ra l\u1EADp lu\u1EADn s\u1EAFc b\xE9n nh\u1EA5t:`,
+    "",
+    `1. Tr\u01B0\u1EDBc h\u1EBFt, b\u1EA1n h\xE3y th\u1EED \u0111\u1ECBnh ngh\u0129a ng\u1EAFn g\u1ECDn b\u1EB1ng l\u1EDDi c\u1EE7a ri\xEAng m\xECnh: y\u1EBFu t\u1ED1 n\xE0o quan tr\u1ECDng nh\u1EA5t trong v\u1EA5n \u0111\u1EC1 b\u1EA1n v\u1EEBa n\xEAu?`,
+    `2. N\u1EBFu ph\u1EA3i ch\u1ECDn **1 v\xED d\u1EE5 c\u1EE5 th\u1EC3** ho\u1EB7c **1 g\xF3c nh\xECn tr\xE1i chi\u1EC1u** \u0111\u1EC3 ki\u1EC3m ch\u1EE9ng \xFD \u0111\xF3, b\u1EA1n s\u1EBD ch\u1ECDn g\xEC?`,
+    "",
+    "Vi\u1EBFt th\u1EED 2\u20133 d\xF2ng suy ngh\u0129 c\u1EE7a b\u1EA1n, m\xECnh s\u1EBD ph\u1EA3n bi\u1EC7n ti\u1EBFp c\xF9ng b\u1EA1n!"
+  ].join("\n");
+}
+function registerTraceMateRoutes(app2) {
+  app2.get("/api/tracemate/state", (req, res) => {
+    const user = req.user;
+    const config = getUserConfig(user);
+    const messages = getUserMessages(user);
+    const memory = buildTraceMateMemory(user);
+    res.json({ success: true, data: { config, messages, memory } });
+  });
+  app2.put("/api/tracemate/config", (req, res) => {
+    const user = req.user;
+    const body = req.body || {};
+    const current = getUserConfig(user);
+    const name = body.name !== void 0 ? String(body.name).trim() : current.name;
+    if (name.length < 1 || name.length > 40) {
+      return fail(res, 400, "T\xEAn TraceMate c\u1EA7n t\u1EEB 1 \u0111\u1EBFn 40 k\xFD t\u1EF1.");
+    }
+    const shape = VALID_SHAPES.includes(body.shape) ? body.shape : current.shape;
+    const palette = body.palette !== void 0 ? normalizePalette(body.palette, current.palette) : current.palette;
+    const expression = VALID_EXPRESSIONS.includes(body.expression) ? body.expression : current.expression;
+    const accessory = VALID_ACCESSORIES.includes(body.accessory) ? body.accessory : current.accessory || "none";
+    const goal = body.goal !== void 0 ? String(body.goal).trim().slice(0, 200) : current.goal;
+    const subject = body.subject !== void 0 ? String(body.subject).trim().slice(0, 120) : current.subject;
+    const style = body.style !== void 0 ? String(body.style).trim().slice(0, 200) : current.style;
+    const nextConfig = {
+      name,
+      shape,
+      palette,
+      expression,
+      accessory,
+      goal,
+      subject,
+      style,
+      initialized: true,
+      updated_at: nowIso()
+    };
+    user.tracemate_config = nextConfig;
+    saveDocument("users", user.id, user);
+    res.json({ success: true, data: { config: nextConfig } });
+  });
+  app2.post("/api/tracemate/chat", async (req, res) => {
+    const user = req.user;
+    const rawMessage = String(req.body?.message || "").trim();
+    if (!rawMessage) {
+      return fail(res, 400, "Vui l\xF2ng nh\u1EADp n\u1ED9i dung tr\xF2 chuy\u1EC7n.");
+    }
+    if (rawMessage.length > 4e3) {
+      return fail(res, 400, "Tin nh\u1EAFn qu\xE1 d\xE0i (t\u1ED1i \u0111a 4.000 k\xFD t\u1EF1).");
+    }
+    if (chatRateLimited(user.id)) {
+      return fail(res, 429, "B\u1EA1n \u0111ang g\u1EEDi tin nh\u1EAFn qu\xE1 nhanh. Vui l\xF2ng th\u1EED l\u1EA1i sau \xEDt gi\xE2y.");
+    }
+    const syllabusText = typeof req.body?.syllabus_text === "string" ? req.body.syllabus_text.trim().slice(0, 2e4) : "";
+    const syllabusName = typeof req.body?.syllabus_name === "string" ? req.body.syllabus_name.trim().slice(0, 160) : "";
+    const config = getUserConfig(user);
+    const memory = buildTraceMateMemory(user);
+    const history = getUserMessages(user);
+    const nudge_tag = pickNudgeTag(memory.role, rawMessage, memory, Boolean(syllabusText));
+    const userDisplayContent = syllabusText ? `[\u0110\xEDnh k\xE8m: ${syllabusName || "T\xE0i li\u1EC7u gi\xE1o tr\xECnh"}]
+${rawMessage}` : rawMessage;
+    let reply = "";
+    const canCallGemini = process.env.AI_MOCK !== "1" && Boolean(process.env.GEMINI_API_KEY?.trim());
+    if (canCallGemini) {
+      try {
+        const who = whoIs(user.id);
+        const systemInstruction = buildSystemInstruction(
+          config,
+          memory,
+          syllabusName || void 0,
+          syllabusText || void 0
+        );
+        const recentContents = history.slice(-10).map((m) => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.role === "user" && memory.role === "student" ? scrub(m.content, who) : m.content }]
+        }));
+        const currentText = memory.role === "student" ? scrub(rawMessage, who) : rawMessage;
+        recentContents.push({ role: "user", parts: [{ text: currentText }] });
+        const response = await generateWithFallback(
+          {
+            contents: recentContents,
+            config: {
+              systemInstruction,
+              temperature: memory.role === "teacher" ? 0.55 : 0.7
+            }
+          },
+          {
+            tier: "fast",
+            task: "tracemate_chat",
+            organization_id: user.organization_id || "org_demo_uni",
+            student_id: memory.role === "student" ? user.id : void 0,
+            timeoutMs: 25e3
+          }
+        );
+        reply = String(response?.text || "").trim();
+      } catch (err) {
+        console.warn("[TraceMate] Gemini fallback to mock:", err?.message || err);
+      }
+    }
+    if (!reply) {
+      reply = buildMockReply(config, memory, rawMessage, nudge_tag, syllabusName || void 0, syllabusText || void 0);
+    }
+    const userMsg = {
+      id: uid("tm"),
+      role: "user",
+      content: userDisplayContent,
+      created_at: nowIso()
+    };
+    const assistantMsg = {
+      id: uid("tm"),
+      role: "assistant",
+      content: reply,
+      nudge_tag,
+      created_at: nowIso()
+    };
+    const nextMessages = [...history, userMsg, assistantMsg].slice(-40);
+    user.tracemate_messages = nextMessages;
+    saveDocument("users", user.id, user);
+    res.json({
+      success: true,
+      data: {
+        reply,
+        nudge_tag,
+        messages: nextMessages,
+        memory
+      }
+    });
+  });
+  app2.delete("/api/tracemate/chat", (req, res) => {
+    const user = req.user;
+    user.tracemate_messages = [];
+    saveDocument("users", user.id, user);
+    res.json({ success: true });
+  });
+}
+
 // server/services/exportService.ts
 import * as XLSX from "xlsx";
 import { Document, HeadingLevel, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
@@ -6361,6 +6908,7 @@ registerCourseRoutes(app);
 registerAssignmentRoutes(app);
 registerSubmissionAndChatRoutes(app);
 registerLabRoutes(app);
+registerTraceMateRoutes(app);
 registerIntegrationRoutes(app);
 registerAdminRoutes(app);
 app.use("/api", (_req, res) => fail(res, 404, "API kh\xF4ng t\u1ED3n t\u1EA1i."));

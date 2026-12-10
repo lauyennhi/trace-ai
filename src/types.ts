@@ -23,6 +23,9 @@ export interface User {
   email: string;
   role: UserRole;
   avatar: string;
+  phone?: string;
+  class_name?: string;
+  school?: string;
   organization_id?: string;
   organization_name?: string;
   plan?: PlanTier;
@@ -333,4 +336,50 @@ export interface ValidationStudyReport {
   teacher_retention_pct: number;
   criteria_averages: Record<string, number>;
   generated_at: string;
+}
+
+export type TraceMateShape = "orb" | "cube" | "drop";
+export type TraceMatePalette =
+  | "sky-pastel"
+  | "peach-coral"
+  | "mint-leaf"
+  | "soft-lavender"
+  | "butter-cream"
+  | "rose-blush"
+  | "trace-blue"
+  | "deep-navy"
+  | "sky-mint"
+  | "warm-amber";
+export type TraceMateExpression = "cheerful" | "curious" | "focused" | "supportive";
+export type TraceMateAccessory = "none" | "glasses" | "headphones" | "sprout" | "grad-cap" | "scarf" | "beret";
+
+export interface TraceMateConfig {
+  name: string;
+  shape: TraceMateShape;
+  palette: TraceMatePalette;
+  expression: TraceMateExpression;
+  accessory?: TraceMateAccessory;
+  goal: string;
+  subject: string;
+  style: string;
+  initialized: boolean;
+  updated_at?: string;
+}
+
+export interface TraceMateMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  nudge_tag?: string;
+  created_at: string;
+}
+
+export interface TraceMateMemory {
+  role: "student" | "teacher";
+  rubric_averages: { key: string; label: string; score: number }[];
+  weakest: { label: string; score: number }[];
+  strongest: { label: string; score: number }[];
+  ai_dependency_risk: "low" | "medium" | "high";
+  summary_points: string[];
+  submissions_analyzed: number;
 }

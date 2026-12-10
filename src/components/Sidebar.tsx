@@ -1,7 +1,7 @@
 import React from "react";
 import {
   Home, LayoutGrid, ListTodo, ShieldCheck, Settings, Users, BookOpen, ScrollText,
-  UserRound, FlaskConical, Sun, Moon, X,
+  UserRound, FlaskConical, Bot, Sun, Moon, X,
 } from "lucide-react";
 import { User, Course } from "../types";
 import { Avatar, courseTheme } from "./ui";
@@ -42,11 +42,14 @@ export const Sidebar: React.FC<Props> = ({
     { id: "home", label: "Bàn làm việc", icon: Home, to: "/", on: routeName === "home" },
     { id: "courses", label: "Môn học", icon: LayoutGrid, to: "/courses", on: routeName === "courses" },
     { id: "todo", label: "Cần chấm", icon: ListTodo, to: "/todo", on: routeName === "todo", badge: todoCount },
+    { id: "tracemate", label: "TraceMate", icon: Bot, to: "/tracemate", on: routeName === "tracemate", dot: true },
+    { id: "profile", label: "Tài khoản", icon: UserRound, to: "/profile", on: routeName === "profile" },
   ] : [
     { id: "home", label: "Tổng quan", icon: Home, to: "/", on: routeName === "home" },
     { id: "courses", label: "Môn học", icon: LayoutGrid, to: "/courses", on: routeName === "courses" },
     { id: "todo", label: "Việc cần làm", icon: ListTodo, to: "/todo", on: routeName === "todo", badge: todoCount },
     { id: "lab", label: "Perspective Lab", icon: FlaskConical, to: "/lab", on: routeName === "lab", dot: true },
+    { id: "tracemate", label: "TraceMate", icon: Bot, to: "/tracemate", on: routeName === "tracemate", dot: true },
     { id: "profile", label: "Hồ sơ tư duy", icon: UserRound, to: "/profile", on: routeName === "profile" },
   ];
 
@@ -128,13 +131,18 @@ export const Sidebar: React.FC<Props> = ({
 
       {/* Bottom utility footer */}
       <div className="border-t border-line p-3 space-y-2 shrink-0">
-        <div className="flex items-center gap-2.5 px-1.5 py-1">
-          <Avatar name={user.name} src={user.avatar} size={28} />
+        <button
+          type="button"
+          onClick={() => (admin ? (onOpenSettings(), onCloseMobile()) : go("/profile"))}
+          className="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-lg text-left hover:bg-surface-2 transition-colors"
+          title="Chỉnh sửa thông tin tài khoản"
+        >
+          <Avatar key={user.avatar || "no-avatar"} name={user.name} src={user.avatar} size={28} />
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold text-ink truncate">{user.name}</div>
             <div className="text-[11px] text-mute truncate">{user.email}</div>
           </div>
-        </div>
+        </button>
         <div className="flex items-center gap-1">
           <button onClick={() => { onOpenSettings(); onCloseMobile(); }}
             className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors">

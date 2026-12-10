@@ -30,6 +30,7 @@ const PrivacyAcademicPage = lazy(() =>
   import("./pages/PrivacyAcademicPage").then((m) => ({ default: m.PrivacyAcademicPage }))
 );
 const LabPage = lazy(() => import("./components/LabView").then((m) => ({ default: m.LabPage })));
+const TraceMatePage = lazy(() => import("./pages/TraceMatePage").then((m) => ({ default: m.TraceMatePage })));
 const StudentWorkspaceView = lazy(() =>
   import("./components/StudentWorkspaceView").then((m) => ({ default: m.StudentWorkspaceView }))
 );
@@ -109,6 +110,7 @@ function Shell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const toggleMenu = () => setMobileOpen((v) => !v);
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [coursesLoading, setCoursesLoading] = useState(false);
@@ -250,7 +252,7 @@ function Shell() {
       loadOverview();
       return;
     }
-    if (route.name === "admin" || route.name === "profile" || route.name === "lab") return;
+    if (route.name === "admin" || route.name === "profile" || route.name === "lab" || route.name === "tracemate") return;
     const teacher = user.role !== "student";
     if (route.name === "course") {
       setCourse(null);
@@ -439,6 +441,8 @@ function Shell() {
     if (publicView === "landing") {
       return (
         <LandingPage
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onLogin={() => {
             setPrefillEmail("");
             setPublicView("login");
@@ -455,6 +459,8 @@ function Shell() {
       <Suspense fallback={<FullPageFallback />}>
         <LoginPage
           key={`${publicView}-${prefillEmail}`}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           initialMode={publicView === "register" ? "register" : "login"}
           initialRole={registerRole}
           initialEmail={prefillEmail}
@@ -473,8 +479,9 @@ function Shell() {
   const goCourse = () => cid && navigate(`/course/${cid}`);
   const crumbs: { label: string; onClick?: () => void }[] = [];
   if (route.name === "courses") crumbs.push({ label: "Tất cả môn học" });
-  if (route.name === "profile") crumbs.push({ label: "Hồ sơ tư duy" });
+  if (route.name === "profile") crumbs.push({ label: manage ? "Quản lý tài khoản" : "Hồ sơ tư duy" });
   if (route.name === "lab") crumbs.push({ label: "Perspective Lab" });
+  if (route.name === "tracemate") crumbs.push({ label: "TraceMate" });
   if (route.name === "todo") crumbs.push({ label: manage ? "Bài nộp cần chấm" : "Việc cần làm" });
   if (route.name === "admin") crumbs.push({ label: "Quản trị hệ thống" });
   if (cid)
@@ -560,7 +567,7 @@ function Shell() {
         todoCount={todoCount}
         adminTab={route.name === "admin" ? route.tab : undefined}
         theme={theme}
-        onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")}
+        onToggleTheme={toggleTheme}
         onNavigate={navigate}
         onOpenSettings={() => setSettingsOpen(true)}
         onCloseMobile={() => setMobileOpen(false)}
@@ -584,6 +591,8 @@ function Shell() {
           onCreateUser={user.role === "admin" ? () => navigate("/admin/users") : undefined}
           onOpenSettings={() => setSettingsOpen(true)}
           onLogout={logout}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
         <main className="flex-1 w-full min-w-0 max-w-[1200px] mx-auto px-4 md:px-8 py-6 overflow-x-clip">
           <Suspense fallback={<ContentFallback />}>
@@ -623,8 +632,11 @@ function Shell() {
                   />
                 )}
 
-                {route.name === "profile" && user.role === "student" && <ProfilePage />}
+                {route.name === "profile" && user.role !== "admin" && (
+                  <ProfilePage user={user} onUserUpdated={(updated) => setUser(updated)} />
+                )}
                 {route.name === "lab" && user.role === "student" && <LabPage courses={courses} />}
+                {route.name === "tracemate" && user.role !== "admin" && <TraceMatePage user={user} />}
 
                 {route.name === "todo" && (
                   <TodoPage

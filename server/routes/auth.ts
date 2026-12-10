@@ -360,6 +360,82 @@ export function registerAuthedAccountRoutes(app: express.Express) {
     res.json({ success: true, data: publicUser(req.user) });
   });
 
+  app.put("/api/auth/profile", (req: AuthedRequest, res) => {
+    const { name, email, phone, class_name, school, avatar } = req.body || {};
+    const user = req.user;
+    const changes: string[] = [];
+
+    if (name !== undefined) {
+      const cleanName = String(name).trim();
+      if (cleanName.length < 2 || cleanName.length > 80) {
+        return fail(res, 400, "Họ tên cần từ 2 đến 80 ký tự.");
+      }
+      if (cleanName !== user.name) changes.push("name");
+      user.name = cleanName;
+    }
+
+    if (email !== undefined) {
+      const cleanEmail = String(email).trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) {
+        return fail(res, 400, "Địa chỉ email không hợp lệ.");
+      }
+      const conflict = db.users.some(
+        (u: any) => u.id !== user.id && String(u.email || "").trim().toLowerCase() === cleanEmail
+      );
+      if (conflict) {
+        return fail(res, 409, "Email này đã được sử dụng bởi tài khoản khác.");
+      }
+      if (cleanEmail !== String(user.email || "").toLowerCase()) changes.push("email");
+      user.email = cleanEmail;
+    }
+
+    if (phone !== undefined) {
+      const cleanPhone = String(phone).trim();
+      if (cleanPhone.length > 24) {
+        return fail(res, 400, "Số điện thoại tối đa 24 ký tự.");
+      }
+      if (cleanPhone !== (user.phone || "")) changes.push("phone");
+      user.phone = cleanPhone;
+    }
+
+    if (class_name !== undefined) {
+      const cleanClass = String(class_name).trim();
+      if (cleanClass.length > 80) {
+        return fail(res, 400, "Lớp / Bộ môn tối đa 80 ký tự.");
+      }
+      if (cleanClass !== (user.class_name || "")) changes.push("class_name");
+      user.class_name = cleanClass;
+    }
+
+    if (school !== undefined) {
+      const cleanSchool = String(school).trim();
+      if (cleanSchool.length > 120) {
+        return fail(res, 400, "Trường / Đơn vị tối đa 120 ký tự.");
+      }
+      if (cleanSchool !== (user.school || "")) changes.push("school");
+      user.school = cleanSchool;
+    }
+
+    if (avatar !== undefined) {
+      if (typeof avatar !== "string") {
+        return fail(res, 400, "Ảnh đại diện không hợp lệ.");
+      }
+      const cleanAvatar = avatar.trim();
+      if (cleanAvatar.length > 400_000) {
+        return fail(res, 400, "Ảnh đại diện vượt quá dung lượng cho phép (tối đa 400KB).");
+      }
+      if (cleanAvatar !== "" && !cleanAvatar.startsWith("data:image/") && !cleanAvatar.startsWith("https://")) {
+        return fail(res, 400, "Ảnh đại diện phải là liên kết https:// hoặc dữ liệu ảnh hợp lệ.");
+      }
+      if (cleanAvatar !== (user.avatar || "")) changes.push("avatar");
+      user.avatar = cleanAvatar;
+    }
+
+    saveDocument("users", user.id, user);
+    audit(user, "auth.update_profile", user.email, changes.length ? `Cập nhật: ${changes.join(", ")}` : "Lưu hồ sơ tài khoản");
+    res.json({ success: true, data: { user: publicUser(user) } });
+  });
+
   app.get("/api/notifications", (req: AuthedRequest, res) => {
     const list = db.notifications.filter((n: any) => n.user_id === req.user.id).slice(0, 30);
     res.json({ success: true, data: list, unread: list.filter((n: any) => !n.read).length });

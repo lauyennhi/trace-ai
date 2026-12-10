@@ -71,6 +71,7 @@ export type Route =
   | { name: "todo" }
   | { name: "profile" }
   | { name: "lab" }
+  | { name: "tracemate" }
   | { name: "privacy" }
   | { name: "public_profile"; token: string }
   | { name: "admin"; tab?: string }
@@ -95,6 +96,7 @@ export function parseRoute(path: string): Route {
   if (p[0] === "todo") return { name: "todo" };
   if (p[0] === "profile") return { name: "profile" };
   if (p[0] === "lab") return { name: "lab" };
+  if (p[0] === "tracemate") return { name: "tracemate" };
   if (p[0] === "admin") return { name: "admin", tab: p[1] };
   if (p[0] === "course" && p[1]) {
     if (p[2] === "assignment" && p[3]) {

@@ -16,6 +16,7 @@ import { registerCourseRoutes } from "./server/routes/courses.ts";
 import { registerAssignmentRoutes } from "./server/routes/assignments.ts";
 import { registerSubmissionAndChatRoutes } from "./server/routes/submissions.ts";
 import { registerLabRoutes } from "./server/routes/lab.ts";
+import { registerTraceMateRoutes } from "./server/routes/tracemate.ts";
 import { registerIntegrationRoutes } from "./server/routes/integrations.ts";
 import { registerAdminRoutes } from "./server/routes/admin.ts";
 import {
@@ -99,6 +100,7 @@ registerCourseRoutes(app);
 registerAssignmentRoutes(app);
 registerSubmissionAndChatRoutes(app);
 registerLabRoutes(app);
+registerTraceMateRoutes(app);
 registerIntegrationRoutes(app);
 registerAdminRoutes(app);
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Bell, ChevronRight, LogOut, Settings, BookPlus, KeyRound, UserPlus } from "lucide-react";
+import { Menu, Bell, ChevronRight, LogOut, Settings, BookPlus, KeyRound, UserPlus, Sun, Moon } from "lucide-react";
 import { AppNotification, User } from "../types";
 import { Avatar, relTime } from "./ui";
 
@@ -19,6 +19,8 @@ interface Props {
   onCreateUser?: () => void;
   onOpenSettings: () => void;
   onLogout: () => void;
+  theme?: "dark" | "light";
+  onToggleTheme?: () => void;
 }
 
 function useOutside(open: boolean, close: () => void) {
@@ -40,6 +42,7 @@ const Pop: React.FC<{ children: React.ReactNode; className?: string }> = ({ chil
 export const Header: React.FC<Props> = ({
   user, rootLabel, crumbs, onToggleMenu, onGoHome,
   notifications, unread, onOpenNotifications, onNotificationClick, onCreateCourse, onJoinCourse, onCreateUser, onOpenSettings, onLogout,
+  theme, onToggleTheme,
 }) => {
   const [bell, setBell] = useState(false);
   const [me, setMe] = useState(false);
@@ -97,6 +100,17 @@ export const Header: React.FC<Props> = ({
             </button>
           )}
 
+          {onToggleTheme && (
+            <button
+              onClick={onToggleTheme}
+              className="p-2 rounded-lg text-ink-2 hover:bg-surface-2 hover:text-ink transition-colors"
+              aria-label={theme === "dark" ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+              title={theme === "dark" ? "Giao diện sáng" : "Giao diện tối"}
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+          )}
+
           <div className="relative" ref={bellRef}>
             <button onClick={() => { setBell(!bell); if (!bell) onOpenNotifications(); }} className="p-2 rounded-lg text-ink-2 hover:bg-surface-2 relative transition-colors" aria-label="Thông báo">
               <Bell className="w-4 h-4" />
@@ -123,7 +137,7 @@ export const Header: React.FC<Props> = ({
 
           <div className="relative" ref={meRef}>
             <button onClick={() => setMe(!me)} className="rounded-full p-0.5 hover:ring-2 hover:ring-line transition-all" aria-label="Tài khoản">
-              <Avatar name={user.name} src={user.avatar} size={30} />
+              <Avatar key={user.avatar || "no-avatar"} name={user.name} src={user.avatar} size={30} />
             </button>
             <AnimatePresence>{me && (
               <Pop className="w-60">
